@@ -183,11 +183,12 @@ span.act small{font-size:11px;margin-left:2px}
 .rseg .sg-partner[aria-pressed="true"]{background:#D3EBEF;color:#2E8597}
 .rseg .sg-us[aria-pressed="true"]{background:#FFFDF8;color:#8C7466}
 .badge{font-size:11px;border-radius:99px;padding:1px 7px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.shelf{display:flex;gap:0;overflow-x:auto;padding:6px 0 4px;align-items:flex-end}
-.minijar{flex:0 0 auto;border:0;background:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;min-width:84px;-webkit-tap-highlight-color:transparent}
+.shelf{overflow-x:auto;padding:0 0 4px;margin:0 -4px}
+.shelfin{position:relative;display:flex;align-items:flex-start;min-width:100%;width:max-content;padding:6px 4px 0}
+.shelfin::before{content:"";position:absolute;left:0;right:0;top:83px;height:9px;border-radius:3px;background:linear-gradient(#E2C9AC,#C9A684);box-shadow:0 3px 0 #B48F6C,0 7px 9px rgba(91,59,42,.12)}
+.minijar{position:relative;flex:0 0 auto;border:0;background:none;padding:0 6px;display:flex;flex-direction:column;align-items:center;min-width:84px;-webkit-tap-highlight-color:transparent}
 .jarsvg{width:60px;height:80px;display:block;margin-bottom:-3px;transition:transform .2s}
-.plank{display:block;align-self:stretch;margin:0 -7px;height:9px;background:linear-gradient(#E2C9AC,#C9A684);box-shadow:0 3px 0 #B48F6C,0 6px 8px rgba(91,59,42,.12)}
-.minijar .jm{font-size:12.5px;color:var(--ink,#5B3B2A);margin-top:8px}
+.minijar .jm{font-size:12.5px;color:var(--ink,#5B3B2A);margin-top:17px}
 .minijar b{font-family:var(--display);font-weight:400;font-size:15px;color:var(--stamp-ink)}.minijar b small{font-size:11px;color:var(--muted);margin-left:1px}
 button.minijar{font:inherit;color:inherit;cursor:pointer}
 .minijar[aria-pressed="true"] .jarsvg{transform:translateY(-4px)}
@@ -195,8 +196,11 @@ button.minijar{font:inherit;color:inherit;cursor:pointer}
 .jhint{font-size:12px;color:var(--muted);margin-top:8px}
 .jarlog{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .jlh{font-size:14px;margin-bottom:6px}.jlh span{color:var(--muted);font-size:12px;margin-left:4px}
-.board.mini{max-width:260px;margin:4px auto 0;border-radius:14px}
-.board.mini .plaque{font-size:4.2cqw}
+.jarlog ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.jarlog li{display:grid;grid-template-columns:22px 38px 1fr;gap:6px;align-items:baseline;font-size:13.5px}
+.jn{font-family:var(--display);color:var(--stamp-ink);text-align:right}
+.jd{color:var(--muted);font-size:12px}
+.jt{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
 .code{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:6px 10px;font-size:13px;overflow-wrap:anywhere}
 
 /* nav + fab */
@@ -496,7 +500,7 @@ function vUs(){
     <form class="inl" id="wishForm"><input class="field" maxlength="120" placeholder="예: ${["사진관에서 둘이 사진 찍기","같이 요리해서 저녁 먹기","야경 보면서 산책하기","주말에 늦잠 자고 브런치","하루 휴대폰 없이 데이트"][new Date().getDate()%5]}" aria-label="함께 하고 싶은 것"><button class="ghost">추가</button></form></section>`;
   // shelf
   const months=[...new Set(of("stamp").map(e=>kday(e.at).slice(0,7)).concat(data.reactions.filter(r=>r.kind==="stamp").map(r=>kday(r.at).slice(0,7))))].sort().reverse();
-  if(months.length)h+=`<section class="card"><h3>지난 유리병들</h3><div class="shelf">${months.map(mo=>`<button type="button" class="minijar" data-jarmo="${mo}" aria-pressed="${ui.jarMo===mo}" aria-label="${+mo.slice(5)}월 도장 ${monthStamps(mo).length}개 기록 보기">${jarSvg(monthStamps(mo).length)}<i class="plank"></i><span class="jm">${+mo.slice(5)}월</span><b>${Math.min(monthStamps(mo).length,PER)}<small>/${PER}</small></b></button>`).join("")}</div>${ui.jarMo&&months.includes(ui.jarMo)?(()=>{const ms=monthStamps(ui.jarMo),n=Math.min(ms.length,PER),[jy,jm]=ui.jarMo.split("-");let sl="";for(let i=0;i<n;i++){const x=XS[i%5]/JW*100,y=YS[Math.floor(i/5)]/JH*100,rot=((i*37)%21)-10,k=i+1,sp=k%5===0;sl+=`<span class="slot on${sp?" sp":""}" style="left:${x}%;top:${y}%">${artHtml(stampArt(k),sp?Math.round(rot/2):rot)}</span>`;}return`<div class="jarlog"><div class="jlh">${+jm}월의 유리병 <span>칭찬 도장 ${n} / ${PER}${n>=PER?" · 가득 찼어요":""}</span></div><div class="board mini" role="img" aria-label="${+jm}월 유리병, 도장 ${n}개">${sl}<div class="plaque">${jy}. ${jm}.</div></div></div>`;})():`<p class="jhint">유리병을 누르면 크게 볼 수 있어요</p>`}</section>`;
+  if(months.length)h+=`<section class="card"><h3>지난 유리병들</h3><div class="shelf"><div class="shelfin">${months.map(mo=>`<button type="button" class="minijar" data-jarmo="${mo}" aria-pressed="${ui.jarMo===mo}" aria-label="${+mo.slice(5)}월 도장 ${monthStamps(mo).length}개 기록 보기">${jarSvg(monthStamps(mo).length)}<span class="jm">${+mo.slice(5)}월</span><b>${Math.min(monthStamps(mo).length,PER)}<small>/${PER}</small></b></button>`).join("")}</div></div>${ui.jarMo&&months.includes(ui.jarMo)?(()=>{const ms=monthStamps(ui.jarMo);return`<div class="jarlog"><div class="jlh">${+ui.jarMo.slice(5)}월의 칭찬 <span>${ms.length}개</span></div><ol>${ms.map((s,i)=>{const dd=kday(s.at);return`<li><span class="jn">${i+1}</span><span class="jd">${+dd.slice(5,7)}/${+dd.slice(8)}</span><span class="jt">${esc(s.text||"칭찬 도장")}</span></li>`;}).join("")}</ol></div>`;})():`<p class="jhint">유리병을 누르면 그달의 칭찬을 모아 볼 수 있어요</p>`}</section>`;
   // settings
   const topic=data.settings[role==="pet"?"ntfy_pet":"ntfy_partner"];
   h+=`<section class="card"><button class="fold" id="setToggle" aria-expanded="${!!ui.settings}"><h3>설정</h3><span class="small muted">${NAME[role]} · ${ui.settings?"접기":"열기"}</span></button>`+(!ui.settings?`</section>`:`<span class="lbl">함께한 첫날</span><form class="inl" id="startForm"><input type="date" class="field" value="${esc(data.settings.start||"")}" max="${today()}" aria-label="함께한 첫날"><button class="ghost">저장</button></form>
