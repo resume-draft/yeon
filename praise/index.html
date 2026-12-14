@@ -253,7 +253,7 @@ button.minijar{font:inherit;color:inherit;cursor:pointer}
 /* nav + fab */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,248,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px);
   padding:4px max(10px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
-.nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
+.nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav-h)}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:12px}
 .nav a i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .nav a[aria-current="page"]{color:var(--ink)}
@@ -330,6 +330,7 @@ button.minijar{font:inherit;color:inherit;cursor:pointer}
 <nav class="nav" id="nav" hidden aria-label="메뉴"><div class="in">
   <a href="#today" data-v="today" style="--ic:var(--i-home)"><i></i>오늘</a>
   <a href="#log" data-v="log" style="--ic:var(--i-log)"><i></i>기록</a>
+  <a href="#cal" data-v="cal" style="--ic:var(--i-cal)"><i></i>달력</a>
   <a href="#us" data-v="us" style="--ic:var(--i-us)"><i></i>우리</a>
 </div></nav>
 <div id="sheetRoot"></div>
@@ -342,6 +343,7 @@ button.minijar{font:inherit;color:inherit;cursor:pointer}
   r.setProperty("--paw",svg("<ellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/><ellipse cx='5.2' cy='10.4' rx='2.2' ry='2.8'/><ellipse cx='9.4' cy='6.3' rx='2.2' ry='2.9'/><ellipse cx='14.6' cy='6.3' rx='2.2' ry='2.9'/><ellipse cx='18.8' cy='10.4' rx='2.2' ry='2.8'/>"));
   r.setProperty("--i-home",svg("<path d='M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.2v-5.5H9.2V21H4a1 1 0 0 1-1-1z'/>"));
   r.setProperty("--i-log",svg("<path d='M6 3h10l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 6v1.6h8V9zm0 4v1.6h8V13zm0 4v1.6h5V17z'/>"));
+  r.setProperty("--i-cal",svg("<path fill-rule='evenodd' d='M7 2.5h1.8V4h6.4V2.5H17V4h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2zM5.8 9.2v10h12.4v-10zM8 11.5h2.2v2.2H8zm4.9 0h2.2v2.2h-2.2zM8 15.6h2.2v2.2H8z'/>"));
   r.setProperty("--i-us",svg("<path d='M12 20.5s-7.8-4.6-7.8-10.2A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.8 2.7c0 5.6-7.8 10.2-7.8 10.2z'/>"));
 })();
 
@@ -510,7 +512,7 @@ function editForm(e){return`<form class="inl" data-editform="${e.id}"><input cla
 function feedHtml(es){let last="",h=`<div class="feed">`;es.forEach(e=>{const d=kday(e.at);if(d!==last){h+=`<div class="dayhead">${dayLabel(d)}</div>`;last=d;}h+=entryCard(e);});return h+`</div>`;}
 function vLog(){
   const all=data.entries.filter(e=>feedTypes.includes(e.type)).slice().reverse();
-  let h=`<div class="row" style="justify-content:space-between"><h2>기록</h2><div class="seg" role="tablist"><button role="tab" data-mode="list" aria-selected="${logMode==="list"}">목록</button><button role="tab" data-mode="cal" aria-selected="${logMode==="cal"}">달력</button></div></div>`;
+  let h=`<h2 style="margin-bottom:12px">${logMode==="cal"?"달력":"기록"}</h2>`;
   if(logMode==="list")return h+(all.length?feedHtml(all):`<p class="empty">아직 기록이 없어요. 아래 버튼으로 첫 줄을 남겨 보세요.</p>`);
   const t=today(); if(!calMonth)calMonth=t.slice(0,7);
   const [y,m]=calMonth.split("-").map(Number), days=new Date(Date.UTC(y,m,0)).getUTCDate(), lead=new Date(Date.UTC(y,m-1,1)).getUTCDay();
@@ -622,11 +624,11 @@ function render(){
   const n=data.settings.start?dayDiff(data.settings.start,today())+1:null;
   const top=`<header class="top"><div class="brand"><i></i>Pawprints</div><div class="meta">${n?`<span class="dnum">D+${n}</span>`:""}<button class="pill me" id="switchMe" aria-label="${RO[role]} 들어와 있어요. 눌러서 나가기">${NAME[role]} ⇄</button></div></header>`;
   const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("form")?null:null;
-  $("app").innerHTML=top+(view==="log"?vLog():view==="us"?vUs():vToday());
+  $("app").innerHTML=top+(view==="log"?(logMode="list",vLog()):view==="cal"?(logMode="cal",vLog()):view==="us"?vUs():vToday());
   document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===view?"page":"false"));
   const shf=document.querySelector(".shelf"),sj=shf&&(shf.querySelector(".minijar[aria-pressed=\"true\"]")||shf.querySelector(".minijar.now"));if(sj)shf.scrollLeft=sj.offsetLeft-(shf.clientWidth-sj.offsetWidth)/2;
 }
-function route(){const h=location.hash.replace("#","");view=["today","log","us"].includes(h)?h:"today";jarPeek=null;render();window.scrollTo(0,0);}
+function route(){const h=location.hash.replace("#","");view=["today","log","cal","us"].includes(h)?h:"today";jarPeek=null;render();window.scrollTo(0,0);}
 window.addEventListener("hashchange",route);
 
 /* ---------- events ---------- */
