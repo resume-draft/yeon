@@ -168,20 +168,19 @@ span.act small{font-size:11px;margin-left:2px}
 .mcal{gap:5px}
 .mday{background:transparent;gap:3px;padding-top:5px}
 .mday.swim{background:#DCEFF2}
-.mday.move{background:#FBE4DC}
 .mday.later{opacity:.35}
 .mday .mk{display:flex;align-items:center;gap:3px;height:10px;color:#2E8597}
 .mday .mk svg{width:16px;height:8px;display:block}
 .pw{display:inline-block;width:9px;height:9px;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;background:var(--blush-ink)}
-.mday.move .n{color:#A4412F;font-weight:600}.mday.swim .n{color:#1F6E7C;font-weight:600}
+.mday.swim .n{color:#1F6E7C;font-weight:600}
+.mvd{display:inline-block;width:6px;height:6px;border-radius:50%;background:#D98B7C}
 .mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px}
 .ms{background:var(--soft);border-radius:12px;padding:8px 4px 7px;text-align:center;display:flex;flex-direction:column;gap:1px;min-width:0}
 .ms b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.15}
 .ms span{font-size:11px;color:var(--muted)}
 .ms.s-swim{background:#DCEFF2}.ms.s-swim b{color:#1F6E7C}
-.ms.s-move{background:#FBE4DC}.ms.s-move b{color:#A4412F}
 .mleg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--muted)}.mleg span{display:flex;align-items:center;gap:5px}
-.lg{display:inline-block;width:12px;height:12px;border-radius:4px}.lg.swim{background:#DCEFF2;box-shadow:inset 0 0 0 1px #9FCFD7}.lg.move{background:#FBE4DC;box-shadow:inset 0 0 0 1px #EDB3A4}
+.lg{display:inline-block;width:12px;height:12px;border-radius:4px}.lg.swim{background:#DCEFF2;box-shadow:inset 0 0 0 1px #9FCFD7}.lg.move{width:6px;height:6px;border-radius:50%;background:#D98B7C}
 .hday-card .hdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hday-card h3{margin:0}
 .htiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ht{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -190,7 +189,6 @@ span.act small{font-size:11px;margin-left:2px}
 .ht small{font-size:12px;font-weight:400;color:var(--muted)}
 .ht em{font-style:normal;font-size:15px}
 .ht.t-swim.on{background:#DCEFF2}.ht.t-swim.on b{color:#1F6E7C;align-items:center}.ht.t-swim svg{width:22px;height:11px}
-.ht.t-move.on{background:#FBE4DC}.ht.t-move.on b{color:#A4412F}
 .day .pp{display:flex;gap:1px;flex-wrap:wrap;justify-content:center}
 .day .pp i{width:10px;height:10px;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;background:var(--blush-ink)}
 .day .pp i.stamp{background:var(--stamp-ink)} .day .pp i.order{background:var(--sage-ink)} .day .pp i.answer{background:var(--peach-ink)}
@@ -503,7 +501,7 @@ function vLog(){
   let cells=["일","월","화","수","목","금","토"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(lead);
   for(let d=1;d<=days;d++){const ds=`${calMonth}-${String(d).padStart(2,"0")}`,es=by[ds]||[],r=hb[ds],sw=r&&r.swim==="1",mv=hMoved(r);
     if(r){if(sw)swims++;if(mv)act++;if(+r.steps>0){sS+=+r.steps;sN++;}if(+r.kcal>0){kS+=+r.kcal;kN++;}}
-    cells+=`<button class="day mday${sw?" swim":mv?" move":""}${ds===t?" today":""}${ds>t?" later":""}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${m}월 ${d}일${sw?", 수영":mv?", 운동":""}${es.length?`, 기록 ${es.length}개`:""}"><span class="n">${d}</span><span class="mk">${sw?WAVE:""}${es.length?`<i class="pw"></i>`:""}</span></button>`;}
+    cells+=`<button class="day mday${sw?" swim":mv?" move":""}${ds===t?" today":""}${ds>t?" later":""}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${m}월 ${d}일${sw?", 수영":mv?", 운동":""}${es.length?`, 기록 ${es.length}개`:""}"><span class="n">${d}</span><span class="mk">${sw?WAVE:mv?`<i class="mvd"></i>`:""}${es.length?`<i class="pw"></i>`:""}</span></button>`;}
   const any=(data.health||[]).length;
   h+=`<section class="card"><div class="calhead"><button id="calPrev" aria-label="이전 달">‹</button><h3>${y}년 ${m}월</h3><button id="calNext" aria-label="다음 달">›</button></div>
     ${any?`<div class="mstats"><div class="ms s-swim"><b>${swims}</b><span>수영</span></div><div class="ms s-move"><b>${act}</b><span>운동한 날</span></div><div class="ms"><b>${sN?nf.format(Math.round(sS/sN)):"–"}</b><span>평균 걸음</span></div><div class="ms"><b>${kN?nf.format(Math.round(kS/kN)):"–"}</b><span>평균 kcal</span></div></div>`:""}
