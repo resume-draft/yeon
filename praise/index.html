@@ -165,20 +165,32 @@ span.act small{font-size:11px;margin-left:2px}
 .day.has{background:var(--soft)}
 .day.today .n{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 6px}
 .day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
-.hday .mk{display:block;height:9px;margin-top:1px}
-.mk.swim{width:18px;color:#2E8597}.mk.swim svg{width:18px;height:9px;display:block}
-.mk.move{width:8px;height:8px;border-radius:50%;background:var(--stamp-ink);margin-top:2px}
-.mk.rec{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--muted);margin-top:2px}
-.hday[disabled]{opacity:.35}
-.hsum{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 10px;font-size:12.5px;color:var(--muted)}.hsum b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
-.hleg{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font-size:11.5px;color:var(--muted)}.hleg span{display:flex;align-items:center;gap:4px}.hleg .mk{display:inline-block;margin:0}
-.hdet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
-.hdh{font-size:14px}
-.hdet dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hdet dl div{background:var(--soft);border-radius:12px;padding:8px 10px}
-.hdet dt{font-size:11.5px;color:var(--muted)}.hdet dd{margin:2px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
-.hdet .sw{display:inline-flex;align-items:center;gap:4px;color:#2E8597;font-weight:600}.hdet .sw svg{width:16px;height:8px}
-.hsw{align-self:flex-start}
+.mcal{gap:5px}
+.mday{background:transparent;gap:3px;padding-top:5px}
+.mday.swim{background:#DCEFF2}
+.mday.move{background:#FBE4DC}
+.mday.later{opacity:.35}
+.mday .mk{display:flex;align-items:center;gap:3px;height:10px;color:#2E8597}
+.mday .mk svg{width:16px;height:8px;display:block}
+.pw{display:inline-block;width:9px;height:9px;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;background:var(--blush-ink)}
+.mday.move .n{color:#A4412F;font-weight:600}.mday.swim .n{color:#1F6E7C;font-weight:600}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px}
+.ms{background:var(--soft);border-radius:12px;padding:8px 4px 7px;text-align:center;display:flex;flex-direction:column;gap:1px;min-width:0}
+.ms b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.15}
+.ms span{font-size:11px;color:var(--muted)}
+.ms.s-swim{background:#DCEFF2}.ms.s-swim b{color:#1F6E7C}
+.ms.s-move{background:#FBE4DC}.ms.s-move b{color:#A4412F}
+.mleg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--muted)}.mleg span{display:flex;align-items:center;gap:5px}
+.lg{display:inline-block;width:12px;height:12px;border-radius:4px}.lg.swim{background:#DCEFF2;box-shadow:inset 0 0 0 1px #9FCFD7}.lg.move{background:#FBE4DC;box-shadow:inset 0 0 0 1px #EDB3A4}
+.hday-card .hdh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hday-card h3{margin:0}
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ht{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ht span{font-size:12px;color:var(--muted)}
+.ht b{font-size:22px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:3px;line-height:1.2}
+.ht small{font-size:12px;font-weight:400;color:var(--muted)}
+.ht em{font-style:normal;font-size:15px}
+.ht.t-swim.on{background:#DCEFF2}.ht.t-swim.on b{color:#1F6E7C;align-items:center}.ht.t-swim svg{width:22px;height:11px}
+.ht.t-move.on{background:#FBE4DC}.ht.t-move.on b{color:#A4412F}
 .day .pp{display:flex;gap:1px;flex-wrap:wrap;justify-content:center}
 .day .pp i{width:10px;height:10px;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;background:var(--blush-ink)}
 .day .pp i.stamp{background:var(--stamp-ink)} .day .pp i.order{background:var(--sage-ink)} .day .pp i.answer{background:var(--peach-ink)}
@@ -487,10 +499,17 @@ function vLog(){
   const t=today(); if(!calMonth)calMonth=t.slice(0,7);
   const [y,m]=calMonth.split("-").map(Number), days=new Date(Date.UTC(y,m,0)).getUTCDate(), lead=new Date(Date.UTC(y,m-1,1)).getUTCDay();
   const by={}; all.forEach(e=>{const d=kday(e.at);(by[d]=by[d]||[]).push(e);});
+  const hb=hByDate();let swims=0,act=0,sS=0,sN=0,kS=0,kN=0;
   let cells=["일","월","화","수","목","금","토"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(lead);
-  for(let d=1;d<=days;d++){const ds=`${calMonth}-${String(d).padStart(2,"0")}`,es=by[ds]||[];cells+=`<button class="day${es.length?" has":""}${ds===t?" today":""}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${m}월 ${d}일 기록 ${es.length}개"><span class="n">${d}</span><span class="pp">${es.slice(0,4).map(e=>`<i class="${e.type}"></i>`).join("")}</span></button>`;}
-  h+=`<section class="card"><div class="calhead"><button id="calPrev" aria-label="이전 달">‹</button><h3>${y}년 ${m}월</h3><button id="calNext" aria-label="다음 달">›</button></div><div class="cal">${cells}</div></section>`;
-  if(calDay)h+=by[calDay]?feedHtml(by[calDay]):`<p class="empty">${dayLabel(calDay)}은 조용히 지나갔어요.</p>`;
+  for(let d=1;d<=days;d++){const ds=`${calMonth}-${String(d).padStart(2,"0")}`,es=by[ds]||[],r=hb[ds],sw=r&&r.swim==="1",mv=hMoved(r);
+    if(r){if(sw)swims++;if(mv)act++;if(+r.steps>0){sS+=+r.steps;sN++;}if(+r.kcal>0){kS+=+r.kcal;kN++;}}
+    cells+=`<button class="day mday${sw?" swim":mv?" move":""}${ds===t?" today":""}${ds>t?" later":""}" data-day="${ds}" aria-pressed="${ds===calDay}" aria-label="${m}월 ${d}일${sw?", 수영":mv?", 운동":""}${es.length?`, 기록 ${es.length}개`:""}"><span class="n">${d}</span><span class="mk">${sw?WAVE:""}${es.length?`<i class="pw"></i>`:""}</span></button>`;}
+  const any=(data.health||[]).length;
+  h+=`<section class="card"><div class="calhead"><button id="calPrev" aria-label="이전 달">‹</button><h3>${y}년 ${m}월</h3><button id="calNext" aria-label="다음 달">›</button></div>
+    ${any?`<div class="mstats"><div class="ms s-swim"><b>${swims}</b><span>수영</span></div><div class="ms s-move"><b>${act}</b><span>운동한 날</span></div><div class="ms"><b>${sN?nf.format(Math.round(sS/sN)):"–"}</b><span>평균 걸음</span></div><div class="ms"><b>${kN?nf.format(Math.round(kS/kN)):"–"}</b><span>평균 kcal</span></div></div>`:""}
+    <div class="cal mcal">${cells}</div>
+    <div class="mleg"><span><i class="lg swim"></i>수영</span><span><i class="lg move"></i>운동</span><span><i class="pw"></i>기록</span></div></section>`;
+  if(calDay){h+=hDayCard(calDay);h+=by[calDay]?feedHtml(by[calDay]):`<p class="empty">${dayLabel(calDay)}은 남긴 글이 없어요.</p>`;}
   return h;
 }
 
@@ -513,32 +532,13 @@ const ruleTag=r=>{const k=String(r.tags||"").split("|")[0];return TAGN[k]?`<span
 // 운동 달력: 아이폰 단축어가 보낸 건강 앱 기록 (수영·운동·소모 칼로리·운동 시간·걸음)
 const WAVE=`<svg viewBox="0 0 20 10" aria-hidden="true"><path d="M1 6.5q2.25-3 4.5 0t4.5 0 4.5 0 4.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const nf=new Intl.NumberFormat("ko-KR");
-function healthCard(){
-  const t=today(); if(!ui.hm)ui.hm=t.slice(0,7);
-  const [y,m]=ui.hm.split("-").map(Number), days=new Date(Date.UTC(y,m,0)).getUTCDate(), lead=new Date(Date.UTC(y,m-1,1)).getUTCDay();
-  const by={}; (data.health||[]).forEach(r=>{by[r.date]=r;});
-  const moved=r=>r&&(r.swim==="1"||+r.exercise>0||!!r.workout);
-  let cells=["일","월","화","수","목","금","토"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(lead);
-  let swims=0,act=0,stepSum=0,stepN=0,kSum=0,kN=0,exSum=0;
-  for(let d=1;d<=days;d++){const ds=`${ui.hm}-${String(d).padStart(2,"0")}`,r=by[ds];
-    if(r){if(r.swim==="1")swims++;if(moved(r))act++;if(+r.steps>0){stepSum+=+r.steps;stepN++;}if(+r.kcal>0){kSum+=+r.kcal;kN++;}exSum+=+r.exercise||0;}
-    const mk=!r?"":r.swim==="1"?`<span class="mk swim">${WAVE}</span>`:moved(r)?`<span class="mk move"></span>`:`<span class="mk rec"></span>`;
-    cells+=`<button class="day hday${r?" has":""}${ds===t?" today":""}" data-hday="${ds}" aria-pressed="${ds===ui.hd}" aria-label="${m}월 ${d}일${r&&r.swim==="1"?" 수영":moved(r)?" 운동":""}"${ds>t?" disabled":""}><span class="n">${d}</span>${mk}</button>`;}
-  let det="";
-  if(ui.hd&&ui.hd.startsWith(ui.hm)){const r=by[ui.hd]||{},sw=r.swim==="1";
-    det=`<div class="hdet"><div class="hdh">${dayLabel(ui.hd)}</div><dl>
-      <div><dt>수영</dt><dd>${sw?`<b class="sw">${WAVE} 다녀왔어요</b>`:"–"}</dd></div>
-      <div><dt>운동</dt><dd>${moved(r)?`${+r.exercise>0?`${nf.format(+r.exercise)}분`:"했어요"}${r.workout?` · ${esc(r.workout)}`:""}`:"–"}</dd></div>
-      <div><dt>소모 칼로리</dt><dd>${+r.kcal>0?`${nf.format(+r.kcal)} kcal`:"–"}</dd></div>
-      <div><dt>걸음</dt><dd>${+r.steps>0?`${nf.format(+r.steps)}걸음`:"–"}</dd></div></dl>
-      ${role==="pet"?`<button class="ghost hsw" data-hswim="${ui.hd}" data-on="${sw?"":"1"}">${sw?"수영 체크 빼기":"수영 다녀왔어요"}</button>`:""}</div>`;}
-  const any=(data.health||[]).length;
-  return`<section class="card"><div class="calhead"><button data-hnav="-1" aria-label="이전 달">‹</button><h3>${role==="pet"?"내":"연이의"} 운동 달력 · ${m}월</h3><button data-hnav="1" aria-label="다음 달">›</button></div>
-    <div class="hsum"><span><b>${swims}</b>번 수영</span><span><b>${act}</b>일 운동</span><span><b>${nf.format(Math.round(exSum/60*10)/10)}</b>시간</span><span><b>${stepN?nf.format(Math.round(stepSum/stepN)):"–"}</b>걸음/일</span><span><b>${kN?nf.format(Math.round(kSum/kN)):"–"}</b>kcal/일</span></div>
-    <div class="cal">${cells}</div>
-    <div class="hleg"><span><i class="mk swim">${WAVE}</i>수영</span><span><i class="mk move"></i>운동</span><span><i class="mk rec"></i>기록만</span></div>
-    ${det||`<p class="jhint">${any?"날짜를 누르면 그날 칼로리·운동 시간·걸음을 볼 수 있어요":role==="pet"?"아이폰 단축어로 건강 앱 기록을 보내면 여기 채워져요":"연이가 건강 앱 기록을 보내면 여기 채워져요"}</p>`}</section>`;
-}
+const hMoved=r=>!!r&&(r.swim==="1"||+r.exercise>0||!!r.workout);
+const hByDate=()=>{const o={};(data.health||[]).forEach(r=>{o[r.date]=r;});return o;};
+function hDayCard(ds){const r=hByDate()[ds];if(!r&&role!=="pet")return"";const x=r||{},sw=x.swim==="1";
+  const tile=(cls,lbl,val)=>`<div class="ht ${cls}"><span>${lbl}</span><b>${val}</b></div>`;
+  return`<section class="card hday-card"><div class="hdh"><h3>${dayLabel(ds)}의 몸</h3>${role==="pet"?`<button class="link" data-hswim="${ds}" data-on="${sw?"":"1"}">${sw?"수영 체크 빼기":"＋ 수영 다녀왔어요"}</button>`:""}</div>
+    <div class="htiles">${tile("t-swim"+(sw?" on":""),"수영",sw?`${WAVE}<em>다녀왔어요</em>`:"–")}${tile("t-move"+(hMoved(x)?" on":""),"운동",+x.exercise>0?`${nf.format(+x.exercise)}<small>분</small>`:hMoved(x)?"했어요":"–")}${tile("t-kcal","소모 칼로리",+x.kcal>0?`${nf.format(+x.kcal)}<small>kcal</small>`:"–")}${tile("t-step","걸음",+x.steps>0?`${nf.format(+x.steps)}<small>걸음</small>`:"–")}</div>
+    ${x.workout&&!(sw&&x.workout==="수영")?`<p class="small muted" style="margin:6px 0 0">${esc(x.workout)}</p>`:""}</section>`;}
 function vUs(){
   const rules=of("rule"), ok=rules.filter(r=>r.special==="1"), pend=rules.filter(r=>r.special!=="1");
   let h=`<h2>우리</h2><section class="card"><h3>우리의 약속</h3>
@@ -549,7 +549,6 @@ function vUs(){
   const ws=of("wish").slice().reverse();
   h+=`<section class="card"><h3>함께 하고 싶은 것</h3>${ws.map(w=>{const d=rx(w.id,"done")[0];return`<div class="li"><button class="check" data-wish="${w.id}" aria-pressed="${!!d}" aria-label="${d?"완료 취소":"완료"}">${d?"✓":""}</button><span class="t${d?" done":""}">${esc(w.title)}</span><button class="link" style="color:var(--muted)" data-rmwish="${w.id}">빼기</button></div>`;}).join("")||`<p class="empty">같이 해보고 싶은 걸 적어 두세요.</p>`}
     <form class="inl" id="wishForm"><input class="field" maxlength="120" placeholder="예: ${["사진관에서 둘이 사진 찍기","같이 요리해서 저녁 먹기","야경 보면서 산책하기","주말에 늦잠 자고 브런치","하루 휴대폰 없이 데이트"][new Date().getDate()%5]}" aria-label="함께 하고 싶은 것"><button class="ghost">추가</button></form></section>`;
-  h+=healthCard();
   // shelf
   const cj=curJar(),jars=[...Array(cj+1).keys()],later=[1,2].map(i=>cj+i);
   h+=`<section class="card"><h3>유리병 선반</h3><div class="shelf"><div class="shelfin">${jars.map(k=>{const js=jarOf(k);return`<button type="button" class="minijar${k===cj?" now":""}" data-jarno="${k}" aria-pressed="${ui.jarNo===k}" aria-label="${k+1}번째 유리병, 도장 ${js.length}개, 기록 보기">${jarSvg(js.length)}<span class="jm">${k===cj?"지금 병":`${k+1}번째 병`}</span><b>${js.length}<small>/${PER}</small></b><span class="jspan">${jarSpan(js)}</span></button>`;}).join("")}${later.map(k=>`<div class="minijar later" aria-label="${k+1}번째 빈 유리병">${jarSvg(0)}<span class="jm">${k+1}번째 병</span><b class="nil">비어 있어요</b></div>`).join("")}</div></div>${ui.jarNo!=null&&ui.jarNo<=cj?(()=>{const ms=jarOf(ui.jarNo);return`<div class="jarlog"><div class="jlh">${ui.jarNo+1}번째 병의 칭찬 <span>${ms.length}개</span></div><ol>${ms.map((s,i)=>{const dd=kday(s.at);return`<li><span class="jn">${i+1}</span><span class="jd">${+dd.slice(5,7)}/${+dd.slice(8)}</span><span class="jt">${esc(s.text||"칭찬 도장")}</span></li>`;}).join("")||`<li class="muted small">아직 비어 있어요</li>`}</ol></div>`;})():`<p class="jhint">유리병을 누르면 그 병에 담긴 칭찬을 모아 볼 수 있어요</p>`}</section>`;
@@ -677,8 +676,6 @@ document.addEventListener("click",async e=>{
   if(d.editno){ui[d.editno]={};render();return;}
   if(d.delno){ui[d.delno]={};render();return;}
   if(d.delyes){await write({action:"removeEntry",id:d.delyes},"지웠어요");return;}
-  if(d.hnav){const[y,m]=ui.hm.split("-").map(Number);ui.hm=new Date(Date.UTC(y,m-1+(+d.hnav),1)).toISOString().slice(0,7);ui.hd="";render();return;}
-  if(d.hday){ui.hd=ui.hd===d.hday?"":d.hday;render();return;}
   if(d.hswim){b.disabled=true;await write({action:"health",date:d.hswim,swim:d.on==="1"},d.on==="1"?"수영 체크했어요":"수영 체크를 뺐어요");return;}
   if(d.jarno!=null){const k=+d.jarno;ui.jarNo=ui.jarNo===k?null:k;render();return;}
   if(d.rulefor){ui.ruleFor=d.rulefor;document.querySelectorAll("[data-rulefor]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rulefor===d.rulefor));return;}
