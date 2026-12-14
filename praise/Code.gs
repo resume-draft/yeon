@@ -14,7 +14,7 @@ const SHEETS = {
   reactions: ["id", "entry_id", "kind", "value", "author", "at"],
   goals: ["id", "name", "stage", "active", "next_step", "created_at", "author"],
   settings: ["key", "value"],
-  health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at"]
+  health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at", "swim_m", "swim_min", "swim_kcal"]
 };
 const TYPES = ["practice", "moment", "stamp", "note", "order", "answer", "rule", "wish"];
 const KINDS = ["stamp", "emoji", "comment", "heart", "done"];
@@ -203,7 +203,7 @@ function putSetting_(k, v) {
 function health_(h) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(h.date || "")) ? String(h.date) : Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd");
   const sh = sheet_("health"), r = findRow_(sh, date);
-  const row = r > 0 ? sh.getRange(r, 1, 1, SHEETS.health.length).getValues()[0].map(String) : [date, "", "", "", "", "", ""];
+  const row = r > 0 ? sh.getRange(r, 1, 1, SHEETS.health.length).getValues()[0].map(String) : [date, "", "", "", "", "", "", "", "", ""];
   const n = (v, hi) => { if (v == null || v === "") return null; const x = Number(String(v).replace(/,/g, "")); return x >= 0 && x <= hi ? String(Math.round(x)) : null; };
   const k = n(h.kcal, 20000), ex = n(h.exercise, 1440), st = n(h.steps, 300000);
   if (k != null) row[1] = k;
@@ -211,6 +211,10 @@ function health_(h) {
   if (st != null) row[3] = st;
   if (h.swim != null && h.swim !== "") row[4] = (h.swim === true || h.swim === 1 || /^(1|true|yes|on|수영)$/i.test(String(h.swim))) ? "1" : "";
   if (h.workout != null && h.workout !== "") row[5] = clean_(h.workout, 60);
+  const sm = n(h.swim_m, 20000), smin = n(h.swim_min, 600), sk = n(h.swim_kcal, 5000);
+  if (sm != null) { row[7] = sm; if (+sm > 0) row[4] = "1"; }
+  if (smin != null) row[8] = smin;
+  if (sk != null) row[9] = sk;
   row[0] = date; row[6] = new Date().toISOString();
   if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }
@@ -218,7 +222,8 @@ function health_(h) {
 function healthRows_() {
   return sheet_("health").getDataRange().getValues().slice(1).filter(r => r[0] !== "").map(r => ({
     date: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Seoul", "yyyy-MM-dd") : String(r[0]),
-    kcal: String(r[1]), exercise: String(r[2]), steps: String(r[3]), swim: String(r[4]), workout: String(r[5])
+    kcal: String(r[1]), exercise: String(r[2]), steps: String(r[3]), swim: String(r[4]), workout: String(r[5]),
+    swim_m: String(r[7] == null ? "" : r[7]), swim_min: String(r[8] == null ? "" : r[8]), swim_kcal: String(r[9] == null ? "" : r[9])
   }));
 }
 
