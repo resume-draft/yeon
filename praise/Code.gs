@@ -13,7 +13,8 @@ const SHEETS = {
   entries: ["id", "type", "author", "at", "title", "goal_id", "context", "reinforcers", "mood", "stage", "paused", "tags", "note", "special"],
   reactions: ["id", "entry_id", "kind", "value", "author", "at"],
   goals: ["id", "name", "stage", "active", "next_step", "created_at", "author"],
-  settings: ["key", "value"]
+  settings: ["key", "value"],
+  health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at"]
 };
 const TYPES = ["practice", "moment", "stamp", "note", "order", "answer", "rule", "wish"];
 const KINDS = ["stamp", "emoji", "comment", "heart", "done"];
@@ -46,6 +47,7 @@ function doPost(e) {
       case "star": if (role !== "partner") throw new Error("forbidden"); star_(body.id, !!body.on); break;
       case "setGoal": if (role !== "partner") throw new Error("forbidden"); out.added = setGoal_(body.goal || {}, role); break;
       case "setSetting": setSetting_(body.k, body.v, role); break;
+      case "health": if (role !== "pet") throw new Error("forbidden"); health_(body); break;
       default: return json_({ error: "bad_request" });
     }
     const data = readAll_();
@@ -196,6 +198,30 @@ function putSetting_(k, v) {
   sh.appendRow([k, v]);
 }
 
+/* ---------- health (아이폰 단축어 → 하루 운동 기록) ---------- */
+// 보낸 값만 바꾸고 나머지는 그대로 둬요. 날짜가 없으면 한국 시간 오늘.
+function health_(h) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(h.date || "")) ? String(h.date) : Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd");
+  const sh = sheet_("health"), r = findRow_(sh, date);
+  const row = r > 0 ? sh.getRange(r, 1, 1, SHEETS.health.length).getValues()[0].map(String) : [date, "", "", "", "", "", ""];
+  const n = (v, hi) => { if (v == null || v === "") return null; const x = Number(String(v).replace(/,/g, "")); return x >= 0 && x <= hi ? String(Math.round(x)) : null; };
+  const k = n(h.kcal, 20000), ex = n(h.exercise, 1440), st = n(h.steps, 300000);
+  if (k != null) row[1] = k;
+  if (ex != null) row[2] = ex;
+  if (st != null) row[3] = st;
+  if (h.swim != null && h.swim !== "") row[4] = (h.swim === true || h.swim === 1 || /^(1|true|yes|on|수영)$/i.test(String(h.swim))) ? "1" : "";
+  if (h.workout != null && h.workout !== "") row[5] = clean_(h.workout, 60);
+  row[0] = date; row[6] = new Date().toISOString();
+  if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+
+function healthRows_() {
+  return sheet_("health").getDataRange().getValues().slice(1).filter(r => r[0] !== "").map(r => ({
+    date: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Seoul", "yyyy-MM-dd") : String(r[0]),
+    kcal: String(r[1]), exercise: String(r[2]), steps: String(r[3]), swim: String(r[4]), workout: String(r[5])
+  }));
+}
+
 /* ---------- read ---------- */
 function rows_(name) {
   const h = SHEETS[name];
@@ -213,7 +239,7 @@ function readAll_() {
   });
   if (!settings.ntfy_partner) { settings.ntfy_partner = "paw-" + Utilities.getUuid().replace(/-/g, "").slice(0, 16); putSetting_("ntfy_partner", settings.ntfy_partner); }
   if (!settings.ntfy_pet) { settings.ntfy_pet = "yeon-fd0cb02d0964fd89"; putSetting_("ntfy_pet", settings.ntfy_pet); }
-  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings };
+  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings, health: healthRows_() };
 }
 
 function sheet_(name) {

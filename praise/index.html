@@ -165,6 +165,20 @@ span.act small{font-size:11px;margin-left:2px}
 .day.has{background:var(--soft)}
 .day.today .n{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 6px}
 .day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+.hday .mk{display:block;height:9px;margin-top:1px}
+.mk.swim{width:18px;color:#2E8597}.mk.swim svg{width:18px;height:9px;display:block}
+.mk.move{width:8px;height:8px;border-radius:50%;background:var(--stamp-ink);margin-top:2px}
+.mk.rec{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--muted);margin-top:2px}
+.hday[disabled]{opacity:.35}
+.hsum{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 10px;font-size:12.5px;color:var(--muted)}.hsum b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
+.hleg{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font-size:11.5px;color:var(--muted)}.hleg span{display:flex;align-items:center;gap:4px}.hleg .mk{display:inline-block;margin:0}
+.hdet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.hdh{font-size:14px}
+.hdet dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hdet dl div{background:var(--soft);border-radius:12px;padding:8px 10px}
+.hdet dt{font-size:11.5px;color:var(--muted)}.hdet dd{margin:2px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
+.hdet .sw{display:inline-flex;align-items:center;gap:4px;color:#2E8597;font-weight:600}.hdet .sw svg{width:16px;height:8px}
+.hsw{align-self:flex-start}
 .day .pp{display:flex;gap:1px;flex-wrap:wrap;justify-content:center}
 .day .pp i{width:10px;height:10px;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;background:var(--blush-ink)}
 .day .pp i.stamp{background:var(--stamp-ink)} .day .pp i.order{background:var(--sage-ink)} .day .pp i.answer{background:var(--peach-ink)}
@@ -313,7 +327,7 @@ const TYPE={stamp:"칭찬 도장",order:"지시",answer:"오늘의 질문",note:
 const STAMP_PRESETS=["말 잘 들었어","약속 잘 지켰어","밥 잘 챙겨 먹었어","일찍 잤어","솔직하게 말해줘서 고마워","오늘 하루 잘 버텼어"];
 const QUESTIONS=["오늘 가장 칭찬받고 싶은 일은?","최근에 들은 말 중 가장 힘이 된 말은?","요즘 우리 약속 중 지키기 제일 쉬운 건? 어려운 건?","오늘 컨디션을 날씨로 표현하면?","다음에 같이 해보고 싶은 것 하나","어떤 칭찬을 들을 때 가장 좋아?","상대가 나를 챙겨준다고 느끼는 순간은?","이번 주에 고마웠던 순간 하나","요즘 새로 생긴 습관이 있어?","지금 가장 먹고 싶은 건?","우리 관계에 새로 넣고 싶은 약속이 있다면?","처음 만났을 때 첫인상은?","혼날 때(?) 가장 효과 있는 방법은?","오늘 잘한 일 세 가지","상대의 어떤 모습이 가장 멋있어?","힘들 때 상대가 해줬으면 하는 것","이번 달에 꼭 같이 하고 싶은 것","나만 아는 상대의 귀여운 점","최근에 스스로 대견했던 일","상대에게 받고 싶은 작은 보상은?","하루 중 상대가 가장 생각나는 시간은?","요즘 신경 쓰이는 일이 있어?","우리만의 별명이나 애칭 중 제일 좋은 건?","다시 가고 싶은 장소","오늘 하루를 한 단어로","상대에게 배우고 싶은 점","요즘 가장 듣고 있는 노래","주말에 하고 싶은 것","내가 더 노력하고 싶은 부분","오늘 상대에게 하고 싶은 한마디"];
 
-let key="",role="",data={entries:[],reactions:[],goals:[],settings:{}};
+let key="",role="",data={entries:[],reactions:[],goals:[],settings:{},health:[]};
 let view="today",logMode="list",calMonth="",calDay="",sheet=null,ui={},jarPeek=null;
 let gateWho="";const busyHeart={};let ready=false;
 // 병 도장 그림: 기본은 발자국, 5번째마다 곰 → 토끼 → 병아리 → 개구리 차례로
@@ -356,7 +370,7 @@ function apply(d){
   if(!d||!Array.isArray(d.entries))return;
   const by=(a,b)=>String(a.at).localeCompare(String(b.at));
   const dn=v=>/^\d{4}-\d{2}-\d{2}T/.test(v||"")?kday(v):v; // 시트가 날짜를 날짜 형식으로 바꿔 저장한 경우 되돌리기
-  data={entries:d.entries.map(e=>({...e,goal_id:dn(e.goal_id)})).sort(by),reactions:(d.reactions||[]).map(r=>({...r,value:dn(r.value)})).sort(by),goals:d.goals||[],settings:d.settings||{}};
+  data={entries:d.entries.map(e=>({...e,goal_id:dn(e.goal_id)})).sort(by),reactions:(d.reactions||[]).map(r=>({...r,value:dn(r.value)})).sort(by),goals:d.goals||[],settings:d.settings||{},health:(d.health||[]).map(h=>({...h,date:/^\d{4}-\d{2}-\d{2}T/.test(h.date||"")?kday(h.date):h.date}))};
   if(d.role&&d.role!==role){role=d.role;try{localStorage.setItem("pw2-role",role);}catch(e){}}
 }
 function errMsg(e){const c=e&&e.code;if(c==="pin")return"비밀번호가 맞지 않아요.";if(c==="forbidden")return"이 기능은 상대만 쓸 수 있어요.";if(c==="empty")return"내용을 적어 주세요.";return"저장하지 못했어요. 연결을 확인해 주세요.";}
@@ -496,6 +510,35 @@ function jarSvg(n){const p=Math.min(n/PER,1),full=n>=PER,top=31,bot=73,lv=bot-(b
     <path d="M16 40v24" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".9"/>${lid}${spill}</svg>`;}
 const TAGN={pet:"연이",partner:"주인님",us:"우리"};
 const ruleTag=r=>{const k=String(r.tags||"").split("|")[0];return TAGN[k]?`<span class="ntag nt-${k}">${TAGN[k]}</span>`:"";};
+// 운동 달력: 아이폰 단축어가 보낸 건강 앱 기록 (수영·운동·소모 칼로리·운동 시간·걸음)
+const WAVE=`<svg viewBox="0 0 20 10" aria-hidden="true"><path d="M1 6.5q2.25-3 4.5 0t4.5 0 4.5 0 4.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const nf=new Intl.NumberFormat("ko-KR");
+function healthCard(){
+  const t=today(); if(!ui.hm)ui.hm=t.slice(0,7);
+  const [y,m]=ui.hm.split("-").map(Number), days=new Date(Date.UTC(y,m,0)).getUTCDate(), lead=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+  const by={}; (data.health||[]).forEach(r=>{by[r.date]=r;});
+  const moved=r=>r&&(r.swim==="1"||+r.exercise>0||!!r.workout);
+  let cells=["일","월","화","수","목","금","토"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(lead);
+  let swims=0,act=0,stepSum=0,stepN=0,kSum=0,kN=0,exSum=0;
+  for(let d=1;d<=days;d++){const ds=`${ui.hm}-${String(d).padStart(2,"0")}`,r=by[ds];
+    if(r){if(r.swim==="1")swims++;if(moved(r))act++;if(+r.steps>0){stepSum+=+r.steps;stepN++;}if(+r.kcal>0){kSum+=+r.kcal;kN++;}exSum+=+r.exercise||0;}
+    const mk=!r?"":r.swim==="1"?`<span class="mk swim">${WAVE}</span>`:moved(r)?`<span class="mk move"></span>`:`<span class="mk rec"></span>`;
+    cells+=`<button class="day hday${r?" has":""}${ds===t?" today":""}" data-hday="${ds}" aria-pressed="${ds===ui.hd}" aria-label="${m}월 ${d}일${r&&r.swim==="1"?" 수영":moved(r)?" 운동":""}"${ds>t?" disabled":""}><span class="n">${d}</span>${mk}</button>`;}
+  let det="";
+  if(ui.hd&&ui.hd.startsWith(ui.hm)){const r=by[ui.hd]||{},sw=r.swim==="1";
+    det=`<div class="hdet"><div class="hdh">${dayLabel(ui.hd)}</div><dl>
+      <div><dt>수영</dt><dd>${sw?`<b class="sw">${WAVE} 다녀왔어요</b>`:"–"}</dd></div>
+      <div><dt>운동</dt><dd>${moved(r)?`${+r.exercise>0?`${nf.format(+r.exercise)}분`:"했어요"}${r.workout?` · ${esc(r.workout)}`:""}`:"–"}</dd></div>
+      <div><dt>소모 칼로리</dt><dd>${+r.kcal>0?`${nf.format(+r.kcal)} kcal`:"–"}</dd></div>
+      <div><dt>걸음</dt><dd>${+r.steps>0?`${nf.format(+r.steps)}걸음`:"–"}</dd></div></dl>
+      ${role==="pet"?`<button class="ghost hsw" data-hswim="${ui.hd}" data-on="${sw?"":"1"}">${sw?"수영 체크 빼기":"수영 다녀왔어요"}</button>`:""}</div>`;}
+  const any=(data.health||[]).length;
+  return`<section class="card"><div class="calhead"><button data-hnav="-1" aria-label="이전 달">‹</button><h3>${role==="pet"?"내":"연이의"} 운동 달력 · ${m}월</h3><button data-hnav="1" aria-label="다음 달">›</button></div>
+    <div class="hsum"><span><b>${swims}</b>번 수영</span><span><b>${act}</b>일 운동</span><span><b>${nf.format(Math.round(exSum/60*10)/10)}</b>시간</span><span><b>${stepN?nf.format(Math.round(stepSum/stepN)):"–"}</b>걸음/일</span><span><b>${kN?nf.format(Math.round(kSum/kN)):"–"}</b>kcal/일</span></div>
+    <div class="cal">${cells}</div>
+    <div class="hleg"><span><i class="mk swim">${WAVE}</i>수영</span><span><i class="mk move"></i>운동</span><span><i class="mk rec"></i>기록만</span></div>
+    ${det||`<p class="jhint">${any?"날짜를 누르면 그날 칼로리·운동 시간·걸음을 볼 수 있어요":role==="pet"?"아이폰 단축어로 건강 앱 기록을 보내면 여기 채워져요":"연이가 건강 앱 기록을 보내면 여기 채워져요"}</p>`}</section>`;
+}
 function vUs(){
   const rules=of("rule"), ok=rules.filter(r=>r.special==="1"), pend=rules.filter(r=>r.special!=="1");
   let h=`<h2>우리</h2><section class="card"><h3>우리의 약속</h3>
@@ -506,6 +549,7 @@ function vUs(){
   const ws=of("wish").slice().reverse();
   h+=`<section class="card"><h3>함께 하고 싶은 것</h3>${ws.map(w=>{const d=rx(w.id,"done")[0];return`<div class="li"><button class="check" data-wish="${w.id}" aria-pressed="${!!d}" aria-label="${d?"완료 취소":"완료"}">${d?"✓":""}</button><span class="t${d?" done":""}">${esc(w.title)}</span><button class="link" style="color:var(--muted)" data-rmwish="${w.id}">빼기</button></div>`;}).join("")||`<p class="empty">같이 해보고 싶은 걸 적어 두세요.</p>`}
     <form class="inl" id="wishForm"><input class="field" maxlength="120" placeholder="예: ${["사진관에서 둘이 사진 찍기","같이 요리해서 저녁 먹기","야경 보면서 산책하기","주말에 늦잠 자고 브런치","하루 휴대폰 없이 데이트"][new Date().getDate()%5]}" aria-label="함께 하고 싶은 것"><button class="ghost">추가</button></form></section>`;
+  h+=healthCard();
   // shelf
   const cj=curJar(),jars=[...Array(cj+1).keys()],later=[1,2].map(i=>cj+i);
   h+=`<section class="card"><h3>유리병 선반</h3><div class="shelf"><div class="shelfin">${jars.map(k=>{const js=jarOf(k);return`<button type="button" class="minijar${k===cj?" now":""}" data-jarno="${k}" aria-pressed="${ui.jarNo===k}" aria-label="${k+1}번째 유리병, 도장 ${js.length}개, 기록 보기">${jarSvg(js.length)}<span class="jm">${k===cj?"지금 병":`${k+1}번째 병`}</span><b>${js.length}<small>/${PER}</small></b><span class="jspan">${jarSpan(js)}</span></button>`;}).join("")}${later.map(k=>`<div class="minijar later" aria-label="${k+1}번째 빈 유리병">${jarSvg(0)}<span class="jm">${k+1}번째 병</span><b class="nil">비어 있어요</b></div>`).join("")}</div></div>${ui.jarNo!=null&&ui.jarNo<=cj?(()=>{const ms=jarOf(ui.jarNo);return`<div class="jarlog"><div class="jlh">${ui.jarNo+1}번째 병의 칭찬 <span>${ms.length}개</span></div><ol>${ms.map((s,i)=>{const dd=kday(s.at);return`<li><span class="jn">${i+1}</span><span class="jd">${+dd.slice(5,7)}/${+dd.slice(8)}</span><span class="jt">${esc(s.text||"칭찬 도장")}</span></li>`;}).join("")||`<li class="muted small">아직 비어 있어요</li>`}</ol></div>`;})():`<p class="jhint">유리병을 누르면 그 병에 담긴 칭찬을 모아 볼 수 있어요</p>`}</section>`;
@@ -633,6 +677,9 @@ document.addEventListener("click",async e=>{
   if(d.editno){ui[d.editno]={};render();return;}
   if(d.delno){ui[d.delno]={};render();return;}
   if(d.delyes){await write({action:"removeEntry",id:d.delyes},"지웠어요");return;}
+  if(d.hnav){const[y,m]=ui.hm.split("-").map(Number);ui.hm=new Date(Date.UTC(y,m-1+(+d.hnav),1)).toISOString().slice(0,7);ui.hd="";render();return;}
+  if(d.hday){ui.hd=ui.hd===d.hday?"":d.hday;render();return;}
+  if(d.hswim){b.disabled=true;await write({action:"health",date:d.hswim,swim:d.on==="1"},d.on==="1"?"수영 체크했어요":"수영 체크를 뺐어요");return;}
   if(d.jarno!=null){const k=+d.jarno;ui.jarNo=ui.jarNo===k?null:k;render();return;}
   if(d.rulefor){ui.ruleFor=d.rulefor;document.querySelectorAll("[data-rulefor]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rulefor===d.rulefor));return;}
   if(d.cdel){if(b.dataset.armed){b.disabled=true;await write({action:"removeReaction",id:d.cdel},"댓글을 지웠어요");return;}b.dataset.armed="1";b.textContent="정말 지울까요?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="지우기";b.classList.remove("armed");}},3000);return;}
