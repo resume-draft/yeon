@@ -310,6 +310,8 @@ textarea.dl{resize:none;overflow:hidden;display:block;line-height:var(--leading-
 .li{display:flex;align-items:flex-start;gap:var(--space-md);padding:var(--space-sm) 0;border-top:1px dashed var(--line)}
 .li:first-child,h3+.li,.lbl+.li{border-top:0;padding-top:0}
 .li .t{flex:1;min-width:0;padding:var(--space-xs) 0;overflow-wrap:anywhere}
+.wish .li{align-items:center}
+.wish .li .t{font-size:var(--text-footnote)}
 .li .t.done{text-decoration:line-through;color:var(--muted)}
 .check{width:var(--size-control-sm);height:var(--size-control-sm);border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--bg);flex:none;display:grid;place-items:center;font-size:var(--text-subhead);padding:0}
 .check[aria-pressed="true"]{background:var(--sage);border-color:var(--sage)}
@@ -841,7 +843,7 @@ function vUs(){
     <div class="seg rseg" role="group" aria-label="누구의 약속">${["pet","partner","us"].map(k=>`<button type="button" class="sg-${k}" data-rulefor="${k}" aria-pressed="${(ui.ruleFor||"us")===k}">${TAGN[k]}</button>`).join("")}</div><form class="inl" id="ruleForm"><input class="field" maxlength="120" placeholder="${role==="partner"?"새 약속 추가":"약속 제안하기"}" aria-label="약속"><button class="ghost">${role==="partner"?"추가":"제안"}</button></form></section>`;
   // wishes
   const ws=of("wish").slice().reverse();
-  h+=`<section class="card"><h3>함께 하고 싶은 것</h3>${ws.map(w=>{const d=rx(w.id,"done")[0];return`<div class="li"><button class="check" data-wish="${w.id}" aria-pressed="${!!d}" aria-label="${d?"완료 취소":"완료"}">${d?"✓":""}</button><span class="t${d?" done":""}">${esc(w.title)}</span><button class="link" style="color:var(--muted)" data-rmwish="${w.id}">빼기</button></div>`;}).join("")||`<p class="empty">같이 해보고 싶은 걸 적어 두세요.</p>`}
+  h+=`<section class="card wish"><h3>함께 하고 싶은 것</h3>${ws.map(w=>{const d=rx(w.id,"done")[0];return`<div class="li"><button class="check" data-wish="${w.id}" aria-pressed="${!!d}" aria-label="${d?"완료 취소":"완료"}">${d?"✓":""}</button><span class="t${d?" done":""}">${esc(w.title)}</span><button class="link" style="color:var(--muted)" data-rmwish="${w.id}">빼기</button></div>`;}).join("")||`<p class="empty">같이 해보고 싶은 걸 적어 두세요.</p>`}
     <form class="inl" id="wishForm"><input class="field" maxlength="120" placeholder="예: ${["사진관에서 둘이 사진 찍기","같이 요리해서 저녁 먹기","야경 보면서 산책하기","주말에 늦잠 자고 브런치","하루 휴대폰 없이 데이트"][new Date().getDate()%5]}" aria-label="함께 하고 싶은 것"><button class="ghost">추가</button></form></section>`;
   // shelf
   const cj=curJar(),jars=[...Array(cj+1).keys()],later=[1,2].map(i=>cj+i);
