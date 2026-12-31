@@ -246,10 +246,12 @@ function diary_(b) {
   });
   if (Array.isArray(p.lines)) v.lines = p.lines.slice(0, 5).map(x => clean_(x, 300));
   if (Array.isArray(p.todos)) v.todos = p.todos.slice(0, 20).map(x => ({ t: clean_(x && x.t, 100), c: !!(x && x.c) })).filter(x => x.t);
+  // 시간표 시작 시간(4~15시). 자정을 넘긴 칸은 24, 25…로 저장해요.
+  if (p.start != null) { const n = num_(p.start, 4, 15); if (n) v.start = n; }
   ["plan", "real"].forEach(k => {
     if (!p[k]) return;
     const o = {};
-    for (let h = 7; h <= 22; h++) { const t = clean_(p[k][h], 60); if (t) o[h] = t; }
+    for (let h = 0; h <= 30; h++) { const t = clean_(p[k][h], 60); if (t) o[h] = t; }
     v[k] = o;
   });
   const row = [id, JSON.stringify(v), new Date().toISOString()];
