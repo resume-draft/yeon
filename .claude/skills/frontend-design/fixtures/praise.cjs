@@ -20,7 +20,7 @@ function data(role) {
   const diary = [{ id: "d" + day(0), data: JSON.stringify({ verse: "항상 기뻐하라 쉬지 말고 기도하라", routine: "물 마시기\n스트레칭", todos: [{ t: "보고서 초안 쓰기", c: true }, { t: "수영 가방 챙기기", c: false }, { t: "엄마한테 전화", c: false }], aware: "서두르면 놓치는 게 많다",
     plan: { 7: "기상", 9: "보고서 초안", 12: "점심", 15: "회의 준비", 19: "수영" }, real: { 7: "늦잠", 9: "보고서 초안", 12: "점심 산책", 19: "수영 1200m" }, lines: ["아침에 조금 늦게 일어났다.", LONG, "점심에 산책을 했다.", "수영을 했다.", "일찍 눕는다."], praise: "끝까지 해낸 나를 칭찬해", thanks: "햇빛이 좋아서 감사하다" }), at: at(0) }];
   const spend = [{ id: "s" + day(0), data: JSON.stringify({ income: 1250000, save: 300000, rows: [{ t: "08:20 커피, 졸림", a: 4500, p: "신용카드" }, { t: "12:30 점심", a: 11000, p: "체크카드" }, { t: "15:10 친구 생일 선물, 오래 고민하고 골라서 뿌듯함", a: 1238000, p: "신용카드" }, { t: "19:00 수영장 입장료", a: 5000, p: "현금" }] }), at: at(0) }];
-  return { role, spend, entries, reactions, goals: [], health, diary, settings: { signal: "7", signal_at: at(0), reward: "먹고 싶은 케이크 사 주기", start: day(-412), ntfy_pet: "topic-example-pet", ntfy_partner: "topic-example-partner" } };
+  return { role, spend, entries, reactions, goals: [], health, diary, settings: { signal: "7", signal_at: at(0), reward: JSON.stringify({ n: 15, t: "먹고 싶은 케이크 사 주기", from: at(-5, 0) }), start: day(-412), ntfy_pet: "topic-example-pet", ntfy_partner: "topic-example-partner" } };
 }
 module.exports = {
   page: "praise/index.html",
@@ -47,6 +47,7 @@ module.exports = {
     { name: "today-forms", role: "partner", hash: "#today", act: async p => { await p.click("#orderEditOpen"); await p.click("#rewardEdit"); await p.click(".slot.on"); await p.click("#peekDel"); } },
     { name: "log-forms", role: "pet", hash: "#log", act: async p => { await p.click('[data-edit="n1"]'); await p.click('[data-cmt="n2"]'); } },
     { name: "party", role: "pet", hash: "#today", act: async p => { await p.evaluate(() => celebrate()); await p.waitForTimeout(100); } },
+    { name: "party-reward", role: "pet", hash: "#today", act: async p => { await p.evaluate(() => celebrate({ title: "도장 15개 다 모았어요!", sub: "약속한 보상을 받을 시간이에요 🎉", rw: "먹고 싶은 케이크 사 주기" })); await p.waitForTimeout(100); } },
     { name: "sheet", role: "partner", hash: "#today", act: async p => { await p.click('[data-sheet="stamp"]'); await p.waitForTimeout(100); } },
   ],
 };
