@@ -530,7 +530,9 @@ function allStamps(){const a=of("stamp").map(e=>({at:e.at,text:e.title,eid:e.id}
 const RW_N=15;
 function rwGoal(){const s=(data&&data.settings)||{},raw=s.reward||"";let g=null;
   if(raw.charAt(0)==="{"){try{const o=JSON.parse(raw);g={t:String(o.t||""),n:+o.n||RW_N,from:String(o.from||"")};}catch(e){}}
-  if(!g)g={t:raw,n:RW_N,from:s.reward_at||""};
+  if(!g)g={t:raw,n:RW_N,from:s.reward_at||"",old:1};
+  // 문구 앞에 "15개 모으면"이 이미 적혀 있으면 겹쳐 보이지 않게 빼고, 예전 값이면 그 개수를 쓴다.
+  const m=g.t.match(/^\s*(?:도장\s*)?(\d{1,3})\s*개(?:를|을)?\s*모으면\s*[,:]?\s*/);if(m&&g.t.slice(m[0].length).trim()){g.t=g.t.slice(m[0].length).trim();if(g.old)g.n=+m[1];}
   g.n=Math.max(1,Math.min(300,Math.round(g.n)));const f=g.from?new Date(g.from).getTime():0;
   const st=allStamps().filter(x=>!f||new Date(x.at).getTime()>=f);g.got=st.length;g.hit=st[g.n-1]||null;g.done=!!g.t&&g.got>=g.n;return g;}
 const jarOf=k=>allStamps().slice(k*PER,(k+1)*PER), curJar=()=>{const n=allStamps().length;return n?Math.ceil(n/PER)-1:0;};
