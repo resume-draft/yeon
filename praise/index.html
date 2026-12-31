@@ -756,7 +756,7 @@ function vDiary(){
   if(!dMode){const h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",hourCycle:"h23"}).format(new Date());dMode=h>=20||h<4?"wrap":"plan";}
   const v=diaryOf(dDate),edit=role==="pet",max=addDays(t,DAHEAD),wd=["일","월","화","수","목","금","토"][new Date(dDate+"T00:00:00Z").getUTCDay()];
   let h=`<div class="dhead"><div class="dnav"><button id="dPrev" aria-label="전날">‹</button><label class="ddate">${dayLabel(dDate)}<small>${wd}</small><input type="date" id="dpick" value="${dDate}" max="${max}" aria-label="날짜 고르기"></label><button id="dNext" aria-label="다음 날"${dDate>=max?" disabled":""}>›</button></div>
-    <div class="seg dseg" role="tablist"><button role="tab" data-dmode="plan" aria-selected="${dMode==="plan"}">계획</button><button role="tab" data-dmode="wrap" aria-selected="${dMode==="wrap"}">마무리</button><button role="tab" data-dmode="spend" aria-selected="${dMode==="spend"}">소비</button></div></div>`;
+    <div class="seg dseg" role="tablist"><button role="tab" data-dmode="plan" aria-selected="${dMode==="plan"}">계획</button><button role="tab" data-dmode="spend" aria-selected="${dMode==="spend"}">소비</button><button role="tab" data-dmode="wrap" aria-selected="${dMode==="wrap"}">마무리</button></div></div>`;
   if(dMode==="spend"&&!edit)return h+vSpend();
   if(edit){
     if(dMode==="spend")return h+vSpend()+`<div class="dsave" id="dsave" hidden><button class="btn" id="dsaveBtn">저장하기</button></div>`;
