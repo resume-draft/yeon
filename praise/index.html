@@ -526,11 +526,11 @@ function monthStamps(ym){
   return a.concat(b).sort((x,y)=>String(x.at).localeCompare(String(y.at)));
 }
 function allStamps(){const a=of("stamp").map(e=>({at:e.at,text:e.title,eid:e.id}));const b=data.reactions.filter(r=>r.kind==="stamp").map(r=>{const e=data.entries.find(x=>x.id===r.entry_id);return{at:r.at,text:e?`「${e.title}」에 찍은 도장`:stampText(r.entry_id),rid:r.id};});return a.concat(b).sort((x,y)=>String(x.at).localeCompare(String(y.at)));}
-// 보상: settings.reward = {"n":모을 개수,"t":보상,"from":세기 시작한 때}. 예전 글자만 있으면 15개, 정한 때부터 센다.
+// 보상: settings.reward = {"n":모을 개수,"t":보상,"from":세기 시작한 때}. from이 비면 처음부터 센다(예전 글자 값도). 다 모은 뒤 새 보상은 그때부터 센다.
 const RW_N=15;
 function rwGoal(){const s=(data&&data.settings)||{},raw=s.reward||"";let g=null;
   if(raw.charAt(0)==="{"){try{const o=JSON.parse(raw);g={t:String(o.t||""),n:+o.n||RW_N,from:String(o.from||"")};}catch(e){}}
-  if(!g)g={t:raw,n:RW_N,from:s.reward_at||"",old:1};
+  if(!g)g={t:raw,n:RW_N,from:"",old:1};
   // 문구 앞에 "15개 모으면"이 이미 적혀 있으면 겹쳐 보이지 않게 빼고, 예전 값이면 그 개수를 쓴다.
   const m=g.t.match(/^\s*(?:도장\s*)?(\d{1,3})\s*개(?:를|을)?\s*모으면\s*[,:]?\s*/);if(m&&g.t.slice(m[0].length).trim()){g.t=g.t.slice(m[0].length).trim();if(g.old)g.n=+m[1];}
   g.n=Math.max(1,Math.min(300,Math.round(g.n)));const f=g.from?new Date(g.from).getTime():0;
@@ -932,7 +932,7 @@ document.addEventListener("submit",async e=>{
     ui.orderForm=false;ui.orderEdit=false;render();return;}
   if(f.id==="ansForm"){const v=val();if(!v)return;await write({action:"addEntry",entry:{type:"answer",title:v,goal_id:today(),note:QUESTIONS[qIndex(today())]}},"답했어요");notify(other(),"오늘의 질문에 답했어요");return;}
   if(f.id==="rewardForm"){const t=$("rwT").value.trim(),n=Math.round(+$("rwN").value);if(!(n>=1&&n<=300)){toast("도장 개수는 1개에서 300개 사이로 골라 주세요");return;}
-    const g=rwGoal(),from=(!g.t||g.done||!g.from)?new Date().toISOString():g.from;
+    const g=rwGoal(),from=(!g.t||g.done)?new Date().toISOString():g.from;
     await write({action:"setSetting",k:"reward",v:t?JSON.stringify({n,t,from}):""},t?`도장 ${n}개 보상을 정했어요`:"보상을 비웠어요");ui.reward=false;render();return;}
   if(f.dataset.editform){const v=val();if(!v)return;const id=f.dataset.editform;await write({action:"updateEntry",id,entry:{title:v}},"고쳤어요");ui[id]={};render();return;}
   if(f.dataset.cmtform){const v=val();if(!v)return;const id=f.dataset.cmtform;await write({action:"react",reaction:{entry_id:id,kind:"comment",value:v}});ui[id]={};render();notify(other(),"새 댓글이 있어요");return;}
