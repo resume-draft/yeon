@@ -131,6 +131,9 @@ textarea.field{min-height:var(--size-textarea);resize:vertical}
 .jarcap b{font-family:var(--display);font-weight:400;font-size:var(--text-title3);line-height:var(--leading-tight)}
 .reward{background:var(--peach);border-radius:var(--radius-md);padding:var(--space-md) var(--space-lg);display:flex;justify-content:space-between;gap:var(--space-sm);align-items:center}
 .reward p{overflow-wrap:anywhere;min-width:0}
+.rwn{display:flex;align-items:center;gap:var(--space-sm);color:var(--muted)}
+.rwn span{flex-shrink:0}
+.rwn .field{flex:0 1 auto;width:calc(var(--size-control) * 2);text-align:center;font-variant-numeric:tabular-nums}
 .reward .link,.reward .muted{color:var(--peach-ink)}
 .fold{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);width:100%;min-height:var(--size-control-sm);background:none;border:0;padding:0;text-align:left}
 .peek{background:var(--soft);border-radius:var(--radius-md);padding:var(--space-md) var(--space-lg);display:flex;justify-content:space-between;gap:var(--space-md)}
@@ -523,6 +526,13 @@ function monthStamps(ym){
   return a.concat(b).sort((x,y)=>String(x.at).localeCompare(String(y.at)));
 }
 function allStamps(){const a=of("stamp").map(e=>({at:e.at,text:e.title,eid:e.id}));const b=data.reactions.filter(r=>r.kind==="stamp").map(r=>{const e=data.entries.find(x=>x.id===r.entry_id);return{at:r.at,text:e?`「${e.title}」에 찍은 도장`:stampText(r.entry_id),rid:r.id};});return a.concat(b).sort((x,y)=>String(x.at).localeCompare(String(y.at)));}
+// 보상: settings.reward = {"n":모을 개수,"t":보상,"from":세기 시작한 때}. 예전 글자만 있으면 15개, 정한 때부터 센다.
+const RW_N=15;
+function rwGoal(){const s=(data&&data.settings)||{},raw=s.reward||"";let g=null;
+  if(raw.charAt(0)==="{"){try{const o=JSON.parse(raw);g={t:String(o.t||""),n:+o.n||RW_N,from:String(o.from||"")};}catch(e){}}
+  if(!g)g={t:raw,n:RW_N,from:s.reward_at||""};
+  g.n=Math.max(1,Math.min(300,Math.round(g.n)));const f=g.from?new Date(g.from).getTime():0;
+  const st=allStamps().filter(x=>!f||new Date(x.at).getTime()>=f);g.got=st.length;g.hit=st[g.n-1]||null;g.done=!!g.t&&g.got>=g.n;return g;}
 const jarOf=k=>allStamps().slice(k*PER,(k+1)*PER), curJar=()=>{const n=allStamps().length;return n?Math.ceil(n/PER)-1:0;};
 const jarSpan=js=>{if(!js.length)return"";const f=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,a=kday(js[0].at),b=kday(js[js.length-1].at);return a===b?f(a):`${f(a)}–${f(b)}`;};
 const feedTypes=["stamp","order","answer","note","practice","moment"];
@@ -566,12 +576,12 @@ function vToday(){
   const jk=curJar(), st=jarOf(jk), tot=allStamps().length, [yy,mm,dd]=t.split("-");
   let slots=""; for(let i=0;i<Math.min(PER,st.length);i++){const x=XS[i%5]/JW*100,y=YS[Math.floor(i/5)]/JH*100,rot=((i*37)%21)-10;const n=i+1,sp=n%5===0;slots+=`<button class="slot on${sp?" sp":""}" style="left:${x}%;top:${y}%" data-jar="${i}" aria-label="${n}번 도장">${artHtml(stampArt(n),sp?Math.round(rot/2):rot)}</button>`;}
 
-  const rw=s.reward||"";
+  const rg=rwGoal(),rw=rg.t;
   h+=`<section class="stack"><div class="jarcap"><b>${jk+1}번째 유리병</b><span class="small muted">칭찬 도장 ${Math.min(st.length,PER)} / ${PER} · 모두 ${tot}개</span></div>
     <div class="board">${slots}<div class="plaque">${yy}. ${mm}. ${dd}</div></div>
     ${jarPeek!=null&&st[jarPeek]?`<div class="peek"><p>${esc(st[jarPeek].text)}<br><span class="small muted">${dayLabel(kday(st[jarPeek].at))}</span>${role==="partner"?(ui.peekDel?` <span class="small">· 지울까요? <button class="danger" data-stampdel="${st[jarPeek].eid?"e:"+st[jarPeek].eid:"r:"+st[jarPeek].rid}">지우기</button> <button class="link" id="peekDelNo">아니요</button></span>`:` <button class="link small" style="color:var(--muted)" id="peekDel">지우기</button>`):""}</p><button class="link" id="peekx">닫기</button></div>`:""}
-    ${ui.reward?`<form class="inl" id="rewardForm"><input class="field" maxlength="100" value="${esc(rw)}" placeholder="병이 다 차면 줄 보상" aria-label="보상"><button class="ghost">저장</button></form>`
-      :(rw||role==="partner")?`<div class="reward"><p><span class="small">병이 다 차면</span><br>${rw?esc(rw):'<span class="muted">보상을 정해 주세요</span>'}</p>${role==="partner"?`<button class="link" id="rewardEdit">${rw?"바꾸기":"정하기"}</button>`:""}</div>`:""}
+    ${ui.reward?`<form class="inl col" id="rewardForm"><label class="rwn"><span>도장</span><input class="field" id="rwN" type="number" inputmode="numeric" min="1" max="300" value="${rg.done?RW_N:rg.n}" aria-label="모을 도장 개수"><span>개 모으면</span></label><div class="inl"><input class="field" id="rwT" maxlength="100" value="${rg.done?"":esc(rw)}" placeholder="받을 보상" aria-label="보상"><button class="ghost">저장</button></div></form>`
+      :(rw||role==="partner")?`<div class="reward"><p><span class="small">도장 ${rg.n}개 모으면</span><br>${rw?esc(rw):'<span class="muted">보상을 정해 주세요</span>'}${rw?`<br><span class="small">${rg.done?"다 모았어요 🎉":`지금 ${rg.got} / ${rg.n}개`}</span>`:""}</p>${role==="partner"?`<button class="link" id="rewardEdit">${rg.done?"새 보상":rw?"바꾸기":"정하기"}</button>`:""}</div>`:""}
     ${role==="partner"?`<button class="btn" data-sheet="stamp">칭찬 도장 찍기</button>`:""}</section>`;
   const hJar=h;h="";
   // memory
@@ -857,17 +867,22 @@ function renderSheet(){
 }
 
 /* ---------- render ---------- */
-// 30개마다 병이 다 차면: 선물 상자가 터지고 반짝이가 날려요 (기기마다 병마다 한 번)
-function checkJar(){if(!ready||!key||!data||!data.entries)return;const all=allStamps(),done=Math.floor(all.length/PER);if(!done)return;
+// 30개마다 병이 다 차면 (보상과는 따로): 선물 상자가 터지고 반짝이가 날려요 (기기마다 병마다 한 번)
+function checkJar(){if(checkReward())return;if(!ready||!key||!data||!data.entries)return;const all=allStamps(),done=Math.floor(all.length/PER);if(!done)return;
   const t30=all[done*PER-1];if(Date.now()-new Date(t30.at).getTime()>3*864e5)return;const k="pw2-jar-"+done+"-"+(t30.eid||t30.rid);try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){if(checkJar.done===k)return;checkJar.done=k;}
   celebrate();}
-function celebrate(){if(document.getElementById("party"))return;const rw=(data.settings||{}).reward||"";
-  const el=document.createElement("div");el.id="party";el.setAttribute("role","dialog");el.setAttribute("aria-label","유리병이 다 찼어요");
+// 보상 개수를 다 모으면: 같은 축하에 보상을 보여 줘요 (기기마다 보상마다 한 번)
+function checkReward(){if(!ready||!key||!data||!data.entries)return false;const g=rwGoal();if(!g.done||!g.hit)return false;
+  if(Date.now()-new Date(g.hit.at).getTime()>3*864e5)return false;const k="pw2-rw-"+g.n+"-"+(g.hit.eid||g.hit.rid);
+  try{if(localStorage.getItem(k))return false;localStorage.setItem(k,"1");}catch(e){if(checkReward.done===k)return false;checkReward.done=k;}
+  celebrate({title:`도장 ${g.n}개 다 모았어요!`,sub:"약속한 보상을 받을 시간이에요 🎉",rw:g.t});return true;}
+function celebrate(o){if(document.getElementById("party"))return;o=o||{title:`${PER}개 다 모았어요!`,sub:"유리병이 가득 찼어요 🎉"};const rw=o.rw||"";
+  const el=document.createElement("div");el.id="party";el.setAttribute("role","dialog");el.setAttribute("aria-label",o.title);
   const bits=["✨","💖","⭐","🐾","💗","🌸","✨","🎀","💫","🐾"];let conf="";
   for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,r=34+Math.random()*30,dx=Math.cos(a)*r,dy=Math.sin(a)*r-12,d=(Math.random()*.35).toFixed(2),sz=(16+Math.random()*16)|0,rot=((Math.random()*720)-360)|0;
     conf+=`<i style="--dx:${dx.toFixed(1)}vmin;--dy:${dy.toFixed(1)}vmin;--rot:${rot}deg;animation-delay:${(1.05+ +d).toFixed(2)}s;font-size:${sz}px">${bits[i%bits.length]}</i>`;}
   el.innerHTML=`<div class="pbg"></div><div class="pbox"><span class="gift">🎁</span><span class="burst"></span></div><div class="conf">${conf}</div>
-    <div class="pmsg"><b>30개 다 모았어요!</b><p>이번 달 유리병이 가득 찼어요 🎉</p>${rw?`<p class="prw"><span class="small">보상</span><br>${esc(rw)}</p>`:""}<button class="btn" id="partyClose">기특강아지</button></div>`;
+    <div class="pmsg"><b>${esc(o.title)}</b><p>${esc(o.sub)}</p>${rw?`<p class="prw"><span class="small">보상</span><br>${esc(rw)}</p>`:""}<button class="btn" id="partyClose">기특강아지</button></div>`;
   document.body.appendChild(el);const close=()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);};
   el.addEventListener("click",e=>{if(e.target.id==="partyClose"||e.target.classList.contains("pbg"))close();});
   try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}}
@@ -913,7 +928,9 @@ document.addEventListener("submit",async e=>{
     else{await write({action:"addEntry",entry:{type:"order",title:v,goal_id:ws}},"이번 주의 지시를 정했어요");notify("pet","이번 주의 지시가 왔어요");}
     ui.orderForm=false;ui.orderEdit=false;render();return;}
   if(f.id==="ansForm"){const v=val();if(!v)return;await write({action:"addEntry",entry:{type:"answer",title:v,goal_id:today(),note:QUESTIONS[qIndex(today())]}},"답했어요");notify(other(),"오늘의 질문에 답했어요");return;}
-  if(f.id==="rewardForm"){await write({action:"setSetting",k:"reward",v:val()},"보상을 정했어요");ui.reward=false;render();return;}
+  if(f.id==="rewardForm"){const t=$("rwT").value.trim(),n=Math.round(+$("rwN").value);if(!(n>=1&&n<=300)){toast("도장 개수는 1개에서 300개 사이로 골라 주세요");return;}
+    const g=rwGoal(),from=(!g.t||g.done||!g.from)?new Date().toISOString():g.from;
+    await write({action:"setSetting",k:"reward",v:t?JSON.stringify({n,t,from}):""},t?`도장 ${n}개 보상을 정했어요`:"보상을 비웠어요");ui.reward=false;render();return;}
   if(f.dataset.editform){const v=val();if(!v)return;const id=f.dataset.editform;await write({action:"updateEntry",id,entry:{title:v}},"고쳤어요");ui[id]={};render();return;}
   if(f.dataset.cmtform){const v=val();if(!v)return;const id=f.dataset.cmtform;await write({action:"react",reaction:{entry_id:id,kind:"comment",value:v}});ui[id]={};render();notify(other(),"새 댓글이 있어요");return;}
   if(f.id==="ruleForm"){const v=val();if(!v)return;await write({action:"addEntry",entry:{type:"rule",title:v,tags:[ui.ruleFor||"us"]}},role==="partner"?"약속을 추가했어요":"약속을 제안했어요");notify(other(),role==="partner"?"새 약속이 생겼어요":"약속 제안이 왔어요");return;}
