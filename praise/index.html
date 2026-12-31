@@ -281,18 +281,18 @@ textarea.dl{resize:none;overflow:hidden;display:block;line-height:var(--leading-
 .dsave .btn:disabled{opacity:1;filter:saturate(.5)}
 
 /* 하루 소비 */
-.sprow{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,22fr) minmax(0,28fr);align-items:stretch}
+.sprow{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,22fr) minmax(0,13fr) minmax(0,26fr);align-items:stretch}
 .sprow>*{min-width:0;border-left:1px solid var(--line)}
 .sprow>:first-child{border-left:0}
 .sprow:nth-child(even){background:var(--soft)}
 .sprow.sph{font-family:var(--display);font-size:var(--text-footnote);line-height:var(--leading-tight);text-align:center;border-bottom:1px solid var(--line-strong)}
-.sprow.sph>span{padding:var(--space-sm) var(--space-xs)}
-.sprow .dl,.spv{min-height:var(--size-control);border-bottom:0;padding:var(--space-md) var(--space-sm);font-size:var(--text-footnote);line-height:var(--leading-body);word-break:keep-all;overflow-wrap:anywhere}
-.spv{display:flex;align-items:center}
+.sprow.sph>span{padding:var(--space-sm) var(--space-2xs)}
+.sprow .dl,.spv{min-height:var(--size-control);border-bottom:0;padding:var(--space-md) var(--space-xs);font-size:var(--text-footnote);line-height:var(--leading-body);word-break:keep-all;overflow-wrap:anywhere}
+.spv,.spc{display:flex;align-items:center}
 .spv.won{justify-content:flex-end}
 .spv.pay{justify-content:center}
-.sprow .pay{padding-inline:var(--space-xs);font-size:var(--text-caption);text-align:center}
-.sprow select.dl{appearance:none;-webkit-appearance:none;padding-inline:var(--space-xs);font-size:var(--text-caption);text-align:center;text-align-last:center}
+.sprow .pay{padding-inline:var(--space-2xs);font-size:var(--text-caption);text-align:center}
+.sprow select.dl{appearance:none;-webkit-appearance:none;padding-inline:var(--space-2xs);font-size:var(--text-caption);text-align:center;text-align-last:center}
 .sprow select.dl.nil{color:var(--muted)}
 .sprow .dl:focus{box-shadow:inset 0 0 0 2px var(--accent)}
 .dl.won,.spv.won{text-align:right;font-variant-numeric:tabular-nums}
@@ -636,7 +636,7 @@ function vLog(){
 
 /* ---------- 하루 소비 ---------- */
 // 연이가 쓰고 둘이 함께 봐요. 금액이 밖으로 나가지 않게 알림은 보내지 않아요.
-const PAYS=["신용카드","체크카드","현금","이체","기타"], SROW_MIN=6, SROW_MAX=30;
+const PAYS=["신용카드","체크카드","현금","이체","기타"], payShort=p=>String(p||"").replace("카드",""), SROW_MIN=6, SROW_MAX=30;
 let sDraft={};
 try{sDraft=JSON.parse(localStorage.getItem("pw2-spend")||"{}")||{};}catch(e){}
 const sKeep=()=>{try{localStorage.setItem("pw2-spend",JSON.stringify(sDraft));}catch(e){}};
@@ -651,7 +651,7 @@ const cardSum=ds=>[...new Set((data.spend||[]).map(x=>x.date).concat(role==="pet
 function sSet(k,i,val){
   const p=sDraft[dDate]=sDraft[dDate]||{};
   if(k==="income"||k==="save")p[k]=val;
-  else{const a=(spendOf(dDate).rows||[]).map(x=>({...x}));while(a.length<=i)a.push({t:"",a:0,p:""});a[i][k]=val;p.rows=a;}
+  else{const a=(spendOf(dDate).rows||[]).map(x=>({...x}));while(a.length<=i)a.push({t:"",c:"",a:0,p:""});a[i][k]=val;p.rows=a;}
   sKeep();$("spOut").textContent=won(sumRows(dDate));$("spCard").textContent=won(cardSum(dDate));dBar();
 }
 async function saveSpend(){
@@ -668,17 +668,18 @@ async function saveSpend(){
   finally{dSaving=false;if(view==="diary"){if(typing())document.activeElement.blur();render();}}
 }
 function vSpend(){
-  const v=spendOf(dDate),rows=v.rows||[],head=`<div class="sprow sph"><span>소비내용(맥락)</span><span>결제</span><span>금액</span></div>`,
+  const v=spendOf(dDate),rows=v.rows||[],head=`<div class="sprow sph"><span>소비내용</span><span>맥락</span><span>결제</span><span>금액</span></div>`,
     total=`<div class="spsum total"><span>쓴 돈</span><output id="spOut">${won(sumRows(dDate))}</output></div>`,card=`<div class="spsum"><span>카드 누적액<small>${+dDate.slice(5,7)}월 신용카드</small></span><output id="spCard">${won(cardSum(dDate))}</output></div>`;
   if(role!=="pet"){
     if(!hasSpend(dDate))return`<p class="empty">아직 적은 소비가 없어요.</p>`;
-    return`<section class="card dpaper"><div>${head}${rows.map(x=>`<div class="sprow"><span class="spv">${esc(x.t)}</span><span class="spv pay">${esc(x.p)}</span><span class="spv won">${wonIn(x.a)}</span></div>`).join("")}</div>${total}</section>
+    return`<section class="card dpaper"><div>${head}${rows.map(x=>`<div class="sprow"><span class="spv">${esc(x.t)}</span><span class="spv">${esc(x.c)}</span><span class="spv pay">${esc(payShort(x.p))}</span><span class="spv won">${wonIn(x.a)}</span></div>`).join("")}</div>${total}</section>
     <section class="card dpaper splist"><div class="spsum"><span>수익</span><output>${won(v.income)}</output></div><div class="spsum"><span>저축금액</span><output>${won(v.save)}</output></div>${card}</section>`;
   }
   const n=Math.min(SROW_MAX,Math.max(SROW_MIN,rows.length,ui.sRows&&ui.sRows.date===dDate?ui.sRows.n:0));
+  const text=(k,i,x,ph,label,max)=>`<div class="spc"><textarea class="dl" rows="1" maxlength="${max}" data-sk="${k}" data-si="${i}" placeholder="${i===0?ph:""}" aria-label="${i+1}번째 ${label}">${esc(x||"")}</textarea></div>`;
   const money=(k,i,x,label)=>`<input class="dl won" inputmode="numeric" autocomplete="off" maxlength="13" data-sk="${k}"${i==null?"":` data-si="${i}"`} value="${wonIn(x)}" placeholder="${i==null?"0":""}" aria-label="${label}">`;
   return`<section class="card dpaper"><div>${head}${Array.from({length:n},(_,i)=>{const x=rows[i]||{};
-      return`<div class="sprow"><textarea class="dl" rows="1" maxlength="100" data-sk="t" data-si="${i}" placeholder="${i===0?"12:30 점심, 뿌듯함":""}" aria-label="${i+1}번째 소비내용">${esc(x.t||"")}</textarea><select class="dl${x.p?"":" nil"}" data-sk="p" data-si="${i}" aria-label="${i+1}번째 결제수단"><option value="">–</option>${PAYS.map(o=>`<option${o===x.p?" selected":""}>${o}</option>`).join("")}</select>${money("a",i,x.a,`${i+1}번째 금액`)}</div>`;}).join("")}</div>
+      return`<div class="sprow">${text("t",i,x.t,"점심 김밥","소비내용",100)}${text("c",i,x.c,"12시, 뿌듯","맥락",60)}<select class="dl${x.p?"":" nil"}" data-sk="p" data-si="${i}" aria-label="${i+1}번째 결제수단"><option value="">–</option>${PAYS.map(o=>`<option value="${o}"${o===x.p?" selected":""}>${payShort(o)}</option>`).join("")}</select>${money("a",i,x.a,`${i+1}번째 금액`)}</div>`;}).join("")}</div>
     ${n<SROW_MAX?`<div class="row"><button class="link" id="sMore">＋ 한 줄 더</button></div>`:""}
     ${total}</section>
     <section class="card dpaper splist"><label class="spsum"><span>수익</span>${money("income",null,v.income,"수익")}<span>원</span></label><label class="spsum"><span>저축금액</span>${money("save",null,v.save,"저축금액")}<span>원</span></label>
@@ -789,7 +790,7 @@ function dayDiaryCard(ds){
 document.addEventListener("input",e=>{const x=e.target,k=x.dataset&&x.dataset.dk;if(!k||role!=="pet")return;dSet(k,x.dataset.di==null?null:+x.dataset.di,x.value);if(x.tagName==="TEXTAREA"){if(x.value.includes("\n")&&["todos","plan","real"].includes(k)){x.value=x.value.replace(/\n+/g," ");dSet(k,+x.dataset.di,x.value);}x.style.height="auto";x.style.height=x.scrollHeight+"px";}});
 window.addEventListener("resize",dGrow);fontsReady.then(dGrow);
 document.addEventListener("input",e=>{const x=e.target,k=x.dataset&&x.dataset.sk;if(!k||role!=="pet")return;const i=x.dataset.si==null?null:+x.dataset.si;
-  if(k==="t"){if(x.value.includes("\n"))x.value=x.value.replace(/\n+/g," ");sSet(k,i,x.value);x.style.height="auto";x.style.height=x.scrollHeight+"px";}
+  if(k==="t"||k==="c"){if(x.value.includes("\n"))x.value=x.value.replace(/\n+/g," ");sSet(k,i,x.value);x.style.height="auto";x.style.height=x.scrollHeight+"px";}
   else if(k==="p"){x.classList.toggle("nil",!x.value);sSet(k,i,x.value);}
   else{const n=toWon(x.value),v=wonIn(n);if(x.value!==v)x.value=v;sSet(k,i,n);}});
 document.addEventListener("change",e=>{if(e.target.id!=="dstart"||role!=="pet")return;dSet("start",null,+e.target.value);e.target.blur();render();saveDiary(true);});

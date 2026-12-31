@@ -265,7 +265,7 @@ function spend_(b) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad");
   const id = "s" + date, sh = sheet_("spend"), r = findRow_(sh, id);
   const v = r > 0 ? JSON.parse(String(sh.getRange(r, 2).getValue()) || "{}") : {};
-  if (Array.isArray(p.rows)) v.rows = p.rows.slice(0, 30).map(x => ({ t: clean_(x && x.t, 100), a: won_(x && x.a), p: clean_(x && x.p, 10) })).filter(x => x.t || x.a);
+  if (Array.isArray(p.rows)) v.rows = p.rows.slice(0, 30).map(x => ({ t: clean_(x && x.t, 100), c: clean_(x && x.c, 60), a: won_(x && x.a), p: clean_(x && x.p, 10) })).filter(x => x.t || x.c || x.a);
   if (p.income != null) v.income = won_(p.income);
   if (p.save != null) v.save = won_(p.save);
   const row = [id, JSON.stringify(v), new Date().toISOString()];
