@@ -45,6 +45,7 @@ module.exports = {
     { name: "diary-spend-edit", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="spend"]'); await p.fill('[data-sk="t"][data-si="4"]', "간식"); await p.fill('[data-sk="c"][data-si="4"]', "심심해서"); await p.fill('[data-sk="a"][data-si="4"]', "3200"); await p.click("#sMore"); } },
     { name: "diary-spend-read", role: "partner", hash: "#diary", act: async p => { await p.click('[data-dmode="spend"]'); } },
     { name: "diary-read", role: "partner", hash: "#diary", act: async p => { await p.click('[data-dmode="plan"]'); } },
+    { name: "diary-wrap-read", role: "partner", hash: "#diary", act: async p => { await p.click('[data-dmode="wrap"]'); } },
     { name: "us", role: "partner", hash: "#us", act: async p => { await p.click("#setToggle"); await p.click(".minijar.now"); } },
     { name: "today-forms", role: "partner", hash: "#today", act: async p => { await p.click("#orderEditOpen"); await p.click("#rewardEdit"); await p.click(".slot.on"); await p.click("#peekDel"); } },
     { name: "log-forms", role: "pet", hash: "#log", act: async p => { await p.click('[data-edit="n1"]'); await p.click('[data-cmt="n2"]'); } },

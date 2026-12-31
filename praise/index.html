@@ -275,6 +275,9 @@ textarea.dl{resize:none;overflow:hidden;display:block;line-height:var(--leading-
 .dline>b{font-family:var(--display);font-weight:400;font-size:var(--text-body);line-height:var(--leading-body);padding-top:var(--space-sm);text-align:center;color:var(--muted)}
 .dline.star>b{color:var(--gold-ink)} .dline.thx>b{color:var(--sage-ink)}
 .dline p{padding:var(--space-sm) 0;font-size:var(--text-callout);overflow-wrap:anywhere;white-space:pre-wrap}
+.dlines{display:flex;flex-direction:column}
+.dsec{display:flex;flex-direction:column;gap:var(--space-xs)}
+.dsec .dcap{font-size:var(--text-subhead)}
 .dpre{overflow-wrap:anywhere;white-space:pre-wrap}
 .dsave{position:fixed;z-index:21;left:0;right:0;bottom:calc(var(--size-nav) + var(--space-lg) + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none}
 .dsave .btn{padding:var(--space-sm) var(--space-2xl);pointer-events:auto;box-shadow:var(--shadow-md)}
@@ -737,8 +740,12 @@ async function saveDiary(quiet){
 }
 function dGrow(){document.querySelectorAll("textarea.dl").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";});}
 const dArea=(k,i,v,ph,label,max,cls)=>`<textarea class="dl${cls?" "+cls:""}" rows="1" maxlength="${max}" data-dk="${k}"${i==null?"":` data-di="${i}"`} placeholder="${ph}" aria-label="${label}">${esc(v||"")}</textarea>`;
-const wrapHtml=v=>{const L=v.lines||[];return L.map((x,i)=>x&&x.trim()?`<div class="dline"><b>${i+1}</b><p>${esc(x)}</p></div>`:"").join("")
-  +(filled(v.praise||"")?`<div class="dline star"><b aria-label="칭찬">☆</b><p>${esc(v.praise)}</p></div>`:"")+(filled(v.thanks||"")?`<div class="dline thx"><b aria-label="감사">◎</b><p>${esc(v.thanks)}</p></div>`:"");};
+const WRAP_CAP={lines:"하루 5문장",praise:"칭찬 한 줄",thanks:"감사 한 줄"};
+const wrapPart=(k,rows)=>`<div class="dcap">${WRAP_CAP[k]}</div><div class="dlines">${rows}</div>`;
+// 읽는 화면: 적은 부분만 이름을 붙여 나눠 보여 줘요
+const wrapParts=v=>{const one=(k,c,m)=>filled(v[k]||"")?wrapPart(k,`<div class="dline ${c}"><b aria-hidden="true">${m}</b><p>${esc(v[k])}</p></div>`):"";
+  const L=(v.lines||[]).map((x,i)=>x&&x.trim()?`<div class="dline"><b>${i+1}</b><p>${esc(x)}</p></div>`:"").join("");
+  return[L?wrapPart("lines",L):"",one("praise","star","☆"),one("thanks","thx","◎")].filter(Boolean);};
 function dGrid(v,edit){
   const cur=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",hourCycle:"h23"}).format(new Date()),nowH=dDate===today()?cur:dDate===addDays(today(),-1)?cur+24:-1,st=startOf(dDate,v),hn=h=>`${h>23?"다음 날 ":""}${h%24}`;
   const cell=(k,h,n)=>{const x=(v[k]||{})[h]||"",c=k==="real"?" g2":"";return edit?dArea(k,h,x,"",`${hn(h)}시 ${n}`,60,c.trim()):`<div class="gv${c}">${esc(x)}</div>`;};
@@ -769,8 +776,9 @@ function vDiary(){
         <div class="dcap">체크리스트</div>${Array.from({length:n},(_,i)=>{const x=td[i]||{};return`<div class="dtodo${x.c?" on":""}"><button class="check" data-dcheck="${i}" aria-pressed="${!!x.c}" aria-label="할 일 ${i+1} 완료"><i>${x.c?"✓":""}</i></button>${dArea("todos",i,x.t,"",`할 일 ${i+1}`,100)}</div>`;}).join("")}${n<TODO_MAX?`<button class="link" id="dMore">＋ 한 칸 더</button>`:""}</div>${dGrid(v,true)}</div></section>
         <section class="card"><div class="dcap">AWARENESS</div>${dArea("aware",null,v.aware,"오늘 알아차린 것","AWARENESS",500)}</section>`;
     }else{
-      h+=`<section class="card"><div class="dcap">하루 5문장</div>${[0,1,2,3,4].map(i=>`<div class="dline"><b>${i+1}</b>${dArea("lines",i,(v.lines||[])[i],"",`${i+1}번째 문장`,300)}</div>`).join("")}</section>
-        <section class="card"><div class="dcap">칭찬 한 줄</div><div class="dline star"><b>☆</b>${dArea("praise",null,v.praise,"오늘 나를 칭찬한다면","칭찬 한 줄",300)}</div><div class="dcap">감사 한 줄</div><div class="dline thx"><b>◎</b>${dArea("thanks",null,v.thanks,"오늘 감사한 것","감사 한 줄",300)}</div></section>`;
+      h+=`<section class="card"><div class="dcap">${WRAP_CAP.lines}</div>${[0,1,2,3,4].map(i=>`<div class="dline"><b>${i+1}</b>${dArea("lines",i,(v.lines||[])[i],"",`${i+1}번째 문장`,300)}</div>`).join("")}</section>
+        <section class="card"><div class="dcap">${WRAP_CAP.praise}</div><div class="dline star"><b>☆</b>${dArea("praise",null,v.praise,"오늘 나를 칭찬한다면",WRAP_CAP.praise,300)}</div></section>
+        <section class="card"><div class="dcap">${WRAP_CAP.thanks}</div><div class="dline thx"><b>◎</b>${dArea("thanks",null,v.thanks,"오늘 감사한 것",WRAP_CAP.thanks,300)}</div></section>`;
     }
     if(hasDiary(dDate))h+=dReact(dDate);
     return h+`<div class="dsave" id="dsave" hidden><button class="btn" id="dsaveBtn">저장하기</button></div>`;
@@ -783,13 +791,13 @@ function vDiary(){
       h+=`<section class="card dpaper">${vs?`<p class="dpre verse">${esc(vs)}</p>`:""}${filled(v.routine)?`<div class="drt"><div class="dcap">루틴</div><p class="dpre">${esc(v.routine)}</p></div>`:""}<div class="dcols"><div class="dleft">
         <div class="dcap">체크리스트${td.length?`<small>${td.filter(x=>x.c).length}/${td.length}</small>`:""}</div>${td.map(x=>`<div class="dtodo${x.c?" on":""}"><span class="check" aria-pressed="${!!x.c}" role="img" aria-label="${x.c?"완료":"아직"}"><i>${x.c?"✓":""}</i></span><span class="dt">${esc(x.t)}</span></div>`).join("")}</div>${dGrid(v,false)}</div></section>${filled(v.aware)?`<section class="card"><div class="dcap">AWARENESS</div><p class="dpre">${esc(v.aware)}</p></section>`:""}`;
     }
-  }else h+=WRAP_KEYS.some(k=>filled(v[k]))?`<section class="card">${wrapHtml(v)}</section>`:none("아직 하루 마무리를 쓰지 않았어요.");
+  }else h+=WRAP_KEYS.some(k=>filled(v[k]))?wrapParts(v).map(x=>`<section class="card">${x}</section>`).join(""):none("아직 하루 마무리를 쓰지 않았어요.");
   return h+(hasDiary(dDate)?dReact(dDate):"");
 }
 function dayDiaryCard(ds){
   if(!hasDiary(ds)){return role==="pet"&&ds<=addDays(today(),DAHEAD)?`<button class="ghost" data-dopen="${ds}">다이어리 쓰기</button>`:"";}
   const v=savedDiary(ds),td=(v.todos||[]).filter(x=>x.t&&x.t.trim()),w=WRAP_KEYS.some(k=>filled(v[k]));
-  return`<section class="card"><div class="hd"><h3>다이어리</h3><button class="link" data-dopen="${ds}" data-m="${w?"wrap":"plan"}">열기</button></div>${verseOf(ds,v)?`<p class="dpre verse">${esc(verseOf(ds,v))}</p>`:""}${td.length?`<p class="small muted">체크리스트 ${td.length}개 중 ${td.filter(x=>x.c).length}개 완료</p>`:""}${w?`<div>${wrapHtml(v)}</div>`:""}</section>`;
+  return`<section class="card"><div class="hd"><h3>다이어리</h3><button class="link" data-dopen="${ds}" data-m="${w?"wrap":"plan"}">열기</button></div>${verseOf(ds,v)?`<p class="dpre verse">${esc(verseOf(ds,v))}</p>`:""}${td.length?`<p class="small muted">체크리스트 ${td.length}개 중 ${td.filter(x=>x.c).length}개 완료</p>`:""}${w?wrapParts(v).map(x=>`<div class="dsec">${x}</div>`).join(""):""}</section>`;
 }
 document.addEventListener("input",e=>{const x=e.target,k=x.dataset&&x.dataset.dk;if(!k||role!=="pet")return;dSet(k,x.dataset.di==null?null:+x.dataset.di,x.value);if(x.tagName==="TEXTAREA"){if(x.value.includes("\n")&&["todos","plan","real"].includes(k)){x.value=x.value.replace(/\n+/g," ");dSet(k,+x.dataset.di,x.value);}x.style.height="auto";x.style.height=x.scrollHeight+"px";}});
 window.addEventListener("resize",dGrow);fontsReady.then(dGrow);
