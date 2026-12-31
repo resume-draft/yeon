@@ -16,7 +16,8 @@ const SHEETS = {
   settings: ["key", "value"],
   health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at", "swim_m", "swim_min", "swim_kcal"],
   diary: ["id", "data", "at"],
-  verses: ["id", "text", "ref", "at"]
+  verses: ["id", "text", "ref", "at"],
+  spend: ["id", "data", "at"]
 };
 const TYPES = ["practice", "moment", "stamp", "note", "order", "answer", "rule", "wish"];
 const KINDS = ["stamp", "emoji", "comment", "heart", "done"];
@@ -53,6 +54,7 @@ function doPost(e) {
       case "setSetting": setSetting_(body.k, body.v, role); break;
       case "health": if (role !== "pet") throw new Error("forbidden"); health_(body); break;
       case "diary": if (role !== "pet") throw new Error("forbidden"); diary_(body); break;
+      case "spend": if (role !== "pet") throw new Error("forbidden"); spend_(body); break;
       default: return json_({ error: "bad_request" });
     }
     const data = readAll_();
@@ -254,6 +256,20 @@ function diary_(b) {
   if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }
 
+/* ---------- 하루 소비 (하루 한 줄: id는 "s2026-12-31", data는 JSON. 연이가 쓰고 둘이 함께 봐요) ---------- */
+function won_(v) { const n = Number(v); return n > 0 && n <= 9999999999 ? Math.round(n) : 0; }
+function spend_(b) {
+  const date = String(b.date || ""), p = b.patch || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad");
+  const id = "s" + date, sh = sheet_("spend"), r = findRow_(sh, id);
+  const v = r > 0 ? JSON.parse(String(sh.getRange(r, 2).getValue()) || "{}") : {};
+  if (Array.isArray(p.rows)) v.rows = p.rows.slice(0, 30).map(x => ({ t: clean_(x && x.t, 100), a: won_(x && x.a), p: clean_(x && x.p, 10) })).filter(x => x.t || x.a);
+  if (p.income != null) v.income = won_(p.income);
+  if (p.save != null) v.save = won_(p.save);
+  const row = [id, JSON.stringify(v), new Date().toISOString()];
+  if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+
 /* ---------- 오늘의 말씀 (매일 아침 예약 작업이 올려요. id는 "v2026-12-31") ---------- */
 // 말씀만 쓸 수 있는 전용 열쇠예요. 여기에는 열쇠의 해시만 두고, 이 열쇠로는 기록을 읽을 수 없어요.
 const VERSE_KEY_SHA256 = "8036dec55c83faade6106ce7443dedd32e2b7e6b286abba4bdfe4294e17e7563";
@@ -293,7 +309,7 @@ function readAll_() {
   });
   if (!settings.ntfy_partner) { settings.ntfy_partner = "paw-" + Utilities.getUuid().replace(/-/g, "").slice(0, 16); putSetting_("ntfy_partner", settings.ntfy_partner); }
   if (!settings.ntfy_pet) { settings.ntfy_pet = "yeon-fd0cb02d0964fd89"; putSetting_("ntfy_pet", settings.ntfy_pet); }
-  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings, health: healthRows_(), diary: rows_("diary"), verses: rows_("verses") };
+  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings, health: healthRows_(), diary: rows_("diary"), verses: rows_("verses"), spend: rows_("spend") };
 }
 
 function sheet_(name) {
