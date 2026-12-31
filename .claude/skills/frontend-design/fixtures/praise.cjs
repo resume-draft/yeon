@@ -18,7 +18,8 @@ function data(role) {
     R("x5", "w1", "done", "pet"), R("x6", "n1", "comment", "pet", "고마워요"), R("x7", "d" + day(0), "heart", "partner"), R("x8", "d" + day(0), "comment", "partner", "계획이 꼼꼼하네")];
   const health = []; for (let i = 0; i < 24; i++) health.push({ date: day(-i), steps: String(6200 + (i * 1733) % 9000), kcal: String(310 + (i * 37) % 260), exercise: String((i * 13) % 70), swim: i % 4 === 1 ? "1" : "", swim_m: i % 4 === 1 ? "1200" : "", swim_min: i % 4 === 1 ? "48" : "", swim_kcal: i % 4 === 1 ? "356" : "", workout: "" });
   const diary = [{ id: "d" + day(0), data: JSON.stringify({ verse: "항상 기뻐하라 쉬지 말고 기도하라", routine: "물 마시기\n스트레칭", todos: [{ t: "보고서 초안 쓰기", c: true }, { t: "수영 가방 챙기기", c: false }, { t: "엄마한테 전화", c: false }], aware: "서두르면 놓치는 게 많다",
-    plan: { 7: "기상", 9: "보고서 초안", 12: "점심", 15: "회의 준비", 19: "수영" }, real: { 7: "늦잠", 9: "보고서 초안", 12: "점심 산책", 19: "수영 1200m" }, lines: ["아침에 조금 늦게 일어났다.", LONG, "점심에 산책을 했다.", "수영을 했다.", "일찍 눕는다."], praise: "끝까지 해낸 나를 칭찬해", thanks: "햇빛이 좋아서 감사하다" }), at: at(0) }];
+    plan: { 7: "기상", 9: "보고서 초안", 12: "점심", 15: "회의 준비", 19: "수영" }, real: { 7: "늦잠", 9: "보고서 초안", 12: "점심 산책", 19: "수영 1200m" }, lines: ["아침에 조금 늦게 일어났다.", LONG, "점심에 산책을 했다.", "수영을 했다.", "일찍 눕는다."], praise: "끝까지 해낸 나를 칭찬해", thanks: "햇빛이 좋아서 감사하다" }), at: at(0) },
+    { id: "d" + day(1), data: JSON.stringify({ start: 11, plan: { 9: "병원 전화", 11: "기상", 25: "늦은 공부" } }), at: at(0) }];
   const spend = [{ id: "s" + day(0), data: JSON.stringify({ income: 1250000, save: 300000, rows: [{ t: "08:20 커피, 졸림", a: 4500, p: "신용카드" }, { t: "12:30 점심", a: 11000, p: "체크카드" }, { t: "15:10 친구 생일 선물, 오래 고민하고 골라서 뿌듯함", a: 1238000, p: "신용카드" }, { t: "19:00 수영장 입장료", a: 5000, p: "현금" }] }), at: at(0) }];
   return { role, spend, entries, reactions, goals: [], health, diary, settings: { signal: "7", signal_at: at(0), reward: "먹고 싶은 케이크 사 주기", start: day(-412), ntfy_pet: "topic-example-pet", ntfy_partner: "topic-example-partner" } };
 }
@@ -38,6 +39,7 @@ module.exports = {
     { name: "log", role: "partner", hash: "#log" },
     { name: "cal", role: "pet", hash: "#cal", act: async p => { await p.click(".mday.today"); } },
     { name: "diary-plan", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="plan"]'); } },
+    { name: "diary-plan-late", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="plan"]'); await p.click("#dNext"); } },
     { name: "diary-wrap", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="wrap"]'); } },
     { name: "diary-spend", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="spend"]'); } },
     { name: "diary-spend-edit", role: "pet", hash: "#diary", act: async p => { await p.click('[data-dmode="spend"]'); await p.fill('[data-sk="t"][data-si="4"]', "21:00 간식"); await p.fill('[data-sk="a"][data-si="4"]', "3200"); await p.click("#sMore"); } },
