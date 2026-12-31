@@ -14,7 +14,9 @@ const SHEETS = {
   reactions: ["id", "entry_id", "kind", "value", "author", "at"],
   goals: ["id", "name", "stage", "active", "next_step", "created_at", "author"],
   settings: ["key", "value"],
-  health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at", "swim_m", "swim_min", "swim_kcal"]
+  health: ["date", "kcal", "exercise", "steps", "swim", "workout", "at", "swim_m", "swim_min", "swim_kcal"],
+  diary: ["id", "data", "at"],
+  verses: ["id", "text", "ref", "at"]
 };
 const TYPES = ["practice", "moment", "stamp", "note", "order", "answer", "rule", "wish"];
 const KINDS = ["stamp", "emoji", "comment", "heart", "done"];
@@ -28,6 +30,8 @@ function doGet() {
 function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: "bad_request" }); }
+
+  if (body.action === "verse") return postVerse_(body);
 
   const role = role_(body.key);
   if (!role) return json_({ error: "pin" });
@@ -48,6 +52,7 @@ function doPost(e) {
       case "setGoal": if (role !== "partner") throw new Error("forbidden"); out.added = setGoal_(body.goal || {}, role); break;
       case "setSetting": setSetting_(body.k, body.v, role); break;
       case "health": if (role !== "pet") throw new Error("forbidden"); health_(body); break;
+      case "diary": if (role !== "pet") throw new Error("forbidden"); diary_(body); break;
       default: return json_({ error: "bad_request" });
     }
     const data = readAll_();
@@ -227,6 +232,50 @@ function healthRows_() {
   }));
 }
 
+/* ---------- diary (하루 한 줄: id는 "d2026-12-23", data는 JSON) ---------- */
+// 보낸 칸만 바꾸고 나머지는 그대로 둬요.
+function diary_(b) {
+  const date = String(b.date || ""), p = b.patch || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad");
+  const id = "d" + date, sh = sheet_("diary"), r = findRow_(sh, id);
+  const v = r > 0 ? JSON.parse(String(sh.getRange(r, 2).getValue()) || "{}") : {};
+  [["verse", 300], ["routine", 300], ["aware", 500], ["praise", 300], ["thanks", 300]].forEach(f => {
+    if (p[f[0]] != null) v[f[0]] = clean_(p[f[0]], f[1]);
+  });
+  if (Array.isArray(p.lines)) v.lines = p.lines.slice(0, 5).map(x => clean_(x, 300));
+  if (Array.isArray(p.todos)) v.todos = p.todos.slice(0, 20).map(x => ({ t: clean_(x && x.t, 100), c: !!(x && x.c) })).filter(x => x.t);
+  ["plan", "real"].forEach(k => {
+    if (!p[k]) return;
+    const o = {};
+    for (let h = 7; h <= 22; h++) { const t = clean_(p[k][h], 60); if (t) o[h] = t; }
+    v[k] = o;
+  });
+  const row = [id, JSON.stringify(v), new Date().toISOString()];
+  if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+
+/* ---------- 오늘의 말씀 (매일 아침 예약 작업이 올려요. id는 "v2026-12-31") ---------- */
+// 말씀만 쓸 수 있는 전용 열쇠예요. 여기에는 열쇠의 해시만 두고, 이 열쇠로는 기록을 읽을 수 없어요.
+const VERSE_KEY_SHA256 = "8036dec55c83faade6106ce7443dedd32e2b7e6b286abba4bdfe4294e17e7563";
+function postVerse_(b) {
+  const hex = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(b.key || ""), Utilities.Charset.UTF_8)
+    .map(x => ("0" + (x & 255).toString(16)).slice(-2)).join("");
+  if (hex !== VERSE_KEY_SHA256) return json_({ error: "pin" });
+  const date = String(b.date || ""), text = clean_(b.text, 300), ref = clean_(b.ref, 40);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !text || !ref) return json_({ error: "bad_request" });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = sheet_("verses"), id = "v" + date, r = findRow_(sh, id), row = [id, text, ref, new Date().toISOString()];
+    if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    return json_({ ok: true, date: date });
+  } catch (err) {
+    return json_({ error: "server" });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /* ---------- read ---------- */
 function rows_(name) {
   const h = SHEETS[name];
@@ -244,7 +293,7 @@ function readAll_() {
   });
   if (!settings.ntfy_partner) { settings.ntfy_partner = "paw-" + Utilities.getUuid().replace(/-/g, "").slice(0, 16); putSetting_("ntfy_partner", settings.ntfy_partner); }
   if (!settings.ntfy_pet) { settings.ntfy_pet = "yeon-fd0cb02d0964fd89"; putSetting_("ntfy_pet", settings.ntfy_pet); }
-  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings, health: healthRows_() };
+  return { entries: rows_("entries"), reactions: rows_("reactions"), goals: rows_("goals"), settings: settings, health: healthRows_(), diary: rows_("diary"), verses: rows_("verses") };
 }
 
 function sheet_(name) {

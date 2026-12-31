@@ -1,0 +1,15 @@
+/* Design Tokens (구조). 값의 원본은 이 파일 하나뿐이다. 페이지에는 sync-tokens.cjs가 복사해 넣는다.
+   근거와 쓰임은 DESIGN.md 참고. 색과 글꼴은 페이지마다 다른 테마라서 각 페이지의 theme 블록에 둔다. */
+:root{
+  /* 간격: 4px 단위 (2px는 아이콘·글자 보정용) */
+  --space-2xs:2px; --space-xs:4px; --space-sm:8px; --space-md:12px; --space-lg:16px; --space-xl:24px; --space-2xl:32px; --space-3xl:48px;
+  /* 글자 크기: Apple HIG iOS 기본(Large) 단계 */
+  --text-caption:12px; --text-footnote:13px; --text-subhead:15px; --text-callout:16px; --text-body:17px; --text-title3:20px; --text-title2:22px; --text-display:34px;
+  --leading-tight:1.25; --leading-body:1.5;
+  /* 모서리 */
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:20px; --radius-full:999px;
+  /* 컴포넌트 크기: HIG 기본 44, 최소 28 */
+  --size-dot:8px; --size-icon-sm:16px; --size-icon:24px; --size-icon-lg:32px;
+  --size-control-sm:32px; --size-control:44px; --size-control-lg:52px; --size-nav:60px; --size-hero:96px;
+  --size-textarea:88px; --size-gate:300px; --size-content:560px;
+}
