@@ -1,0 +1,7 @@
+{
+  "pages": {
+    "praise/index.html": { "fixture": "praise" }
+  },
+  "legacy": ["index.html", "dapgeul/index.html"],
+  "breakpoints": [600, 840]
+}
